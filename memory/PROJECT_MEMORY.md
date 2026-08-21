@@ -15,7 +15,7 @@
 - Clinical scope: pediatric children 2 months to under 5 years, based on WHO IMCI scope.
 - Current phase: Phase 1 clinical-core and end-to-end UI starter.
 - Memory last verified: 2026-08-21.
-- Current implementation status: recording, permissions, guided assessment, vitals, Human Gate, deterministic triage, local persistence, history, and mock voice transcription are implemented. Real ONNX/IndicConformer inference is not implemented yet.
+- Current implementation status: recording, permissions, guided assessment, vitals, Human Gate, deterministic triage, local persistence, history, mock voice transcription, and direct Home-page navigation to every implemented screen are implemented. Real ONNX/IndicConformer inference is not implemented yet.
 
 ## 2. Non-negotiable safety rules
 
@@ -83,6 +83,7 @@ Splash/Home
 - `lib/main.dart`: Flutter bootstrap; creates `ProviderScope`.
 - `lib/app.dart`: Material 3 application shell and initial `SplashScreen`.
 - `lib/features/home/`: splash/home and navigation.
+- `lib/features/home/presentation/screen_directory_screen.dart`: reusable screen map shown directly on Home and available as a full-page directory.
 - `lib/features/triage/presentation/`: patient, basic info, danger signs, vitals, voice, Human Gate, result screens.
 - `lib/features/history/`: saved local cases list.
 - `lib/core/`: theme, constants, and reusable UI widgets.
@@ -250,4 +251,3 @@ When information conflicts, use this order:
 3. Automated tests and actual source code.
 4. This memory file.
 5. README and other explanatory documentation.
-
