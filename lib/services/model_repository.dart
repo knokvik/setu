@@ -1,12 +1,3 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:crypto/crypto.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 /// Owns the on-device IndicConformer model pack.
 ///
 /// This file is the **only** place in the app that knows where the pack lives.
@@ -22,6 +13,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// then atomically rename staging into place. A half-written pack is therefore
 /// never observable as ready — either the previous pack or nothing is.
 library;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// One file in the pack, with the digest it must hash to.
 class ModelFileSpec {
@@ -79,6 +79,15 @@ class ModelManifest {
 /// from the upstream TorchScript `preprocessor.ts`; the native engines read it
 /// instead of running TorchScript on device.
 abstract final class IndicConformerManifest {
+  /// Where a device fetches the pack from. Overridable at build time with
+  /// `--dart-define=SETU_ASR_PACK_BASE_URL=...` so a deployment can point at a
+  /// regional mirror instead of the public host.
+  static const defaultBaseUrl = String.fromEnvironment(
+    'SETU_ASR_PACK_BASE_URL',
+    defaultValue:
+        'https://huggingface.co/yashwork-byte/indic-conformer-600m-int8-onnx/resolve/main',
+  );
+
   static const v1 = ModelManifest(
     id: 'indicconformer-600m',
     version: '1.0.0',
@@ -320,17 +329,22 @@ class ModelRepository {
       final totalBytes = manifest.files.fold<int>(0, (sum, f) => sum + (f.bytes ?? 0));
       var received = 0;
 
-      void report(int completed, String current) => onProgress?.call(
-        ModelDownloadProgress(
+      void report(int completed, String current) {
+        final progress = ModelDownloadProgress(
           receivedBytes: received,
           totalBytes: totalBytes,
           completedFiles: completed,
           totalFiles: manifest.files.length,
           currentFile: current,
-        ),
-      );
+        );
+        onProgress?.call(progress);
+        _emit(ModelRepositoryState.downloading(
+          progress: progress.fraction,
+          completedFiles: completed,
+          totalFiles: manifest.files.length,
+        ));
+      }
 
-      _emit(const ModelRepositoryState.downloading(0));
       report(0, manifest.files.first.relativePath);
 
       for (var index = 0; index < manifest.files.length; index++) {
@@ -344,9 +358,6 @@ class ModelRepository {
           onChunk: (chunkBytes) {
             received += chunkBytes;
             report(index, spec.relativePath);
-            _emit(ModelRepositoryState.downloading(
-              totalBytes > 0 ? (received / totalBytes).clamp(0.0, 1.0) : 0,
-            ));
           },
         );
 
@@ -491,12 +502,15 @@ class ModelRepository {
 
 enum ModelRepositoryStatus { unknown, notInstalled, downloading, ready, failed }
 
+/// What the settings surfaces render. The repository is the only producer.
 class ModelRepositoryState {
   const ModelRepositoryState({
     required this.status,
     this.progress = 0,
     this.path,
     this.error,
+    this.completedFiles = 0,
+    this.totalFiles = 0,
   });
 
   const ModelRepositoryState.unknown() : this(status: ModelRepositoryStatus.unknown);
@@ -504,8 +518,16 @@ class ModelRepositoryState {
   const ModelRepositoryState.notInstalled()
     : this(status: ModelRepositoryStatus.notInstalled);
 
-  const ModelRepositoryState.downloading(double progress)
-    : this(status: ModelRepositoryStatus.downloading, progress: progress);
+  const ModelRepositoryState.downloading({
+    required double progress,
+    required int completedFiles,
+    required int totalFiles,
+  }) : this(
+         status: ModelRepositoryStatus.downloading,
+         progress: progress,
+         completedFiles: completedFiles,
+         totalFiles: totalFiles,
+       );
 
   const ModelRepositoryState.ready(String path)
     : this(status: ModelRepositoryStatus.ready, progress: 1, path: path);
@@ -515,8 +537,16 @@ class ModelRepositoryState {
 
   final ModelRepositoryStatus status;
   final double progress;
+
+  /// The verified pack path, or null. Read it through
+  /// [ModelRepository.getModelPath]; this field is for display only.
   final String? path;
+
   final String? error;
+  final int completedFiles;
+  final int totalFiles;
 
   bool get isReady => status == ModelRepositoryStatus.ready && path != null;
+
+  bool get isBusy => status == ModelRepositoryStatus.downloading;
 }

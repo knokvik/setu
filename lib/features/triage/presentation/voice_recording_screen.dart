@@ -12,6 +12,7 @@ import '../../../localization/language_switcher.dart';
 import 'human_gate_screen.dart';
 import '../domain/assessment_flow.dart';
 import 'providers.dart';
+import '../../../services/model_repository.dart';
 import '../../voice/domain/voice_models.dart';
 
 class VoiceRecordingScreen extends ConsumerStatefulWidget {
@@ -151,7 +152,8 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
     final transcript = transcription.text;
 
     // Extraction is deterministic and local (§9.1). A failure to load the
-    // lexicon must not block the assessment, so it degrades to no drafts.
+    // lexicon must not block the assessment, so it degrades to no drafts --
+    // the transcript still reaches the Human Gate for the worker to read.
     Map<String, SourcedValue> drafted = const {};
     try {
       final extractor = await ref.read(extractorProvider.future);
@@ -198,7 +200,7 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
                 subtitle: l10n.speakSymptomsSubtitle,
               ),
               const SizedBox(height: 12),
-              _ModelPackHint(state: ref.watch(modelPackStateProvider).valueOrNull),
+              _ModelPackHint(state: ref.watch(modelRepositoryStateProvider).valueOrNull),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _language,
@@ -312,14 +314,16 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
 class _ModelPackHint extends StatelessWidget {
   const _ModelPackHint({required this.state});
 
-  final ModelPackState? state;
+  final ModelRepositoryState? state;
 
   @override
   Widget build(BuildContext context) {
     final text = switch (state?.status) {
-      ModelPackStatus.ready => 'Voice pack ready · offline transcription',
-      ModelPackStatus.downloading => 'Voice pack downloading · manual entry remains available',
-      ModelPackStatus.failed => 'Voice pack error · use manual entry or retry in settings',
+      ModelRepositoryStatus.ready => 'Voice pack ready · offline transcription',
+      ModelRepositoryStatus.downloading =>
+        'Voice pack downloading · manual entry remains available',
+      ModelRepositoryStatus.failed =>
+        'Voice pack error · use manual entry or retry in settings',
       _ => 'Voice pack not installed · manual entry remains available',
     };
     return Text(text, style: const TextStyle(color: Colors.black54));

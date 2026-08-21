@@ -19,8 +19,9 @@ import '../domain/repositories.dart';
 import '../../voice/application/form_voice_controller.dart';
 import '../../voice/application/live_talk_controller.dart';
 import '../../voice/application/mic_router.dart';
-import '../../voice/data/model_pack_manager.dart';
-import '../../voice/domain/voice_models.dart';
+import '../../../services/asr_service.dart';
+import '../../../services/asr_service_factory.dart';
+import '../../../services/model_repository.dart';
 
 /// The encrypted local store. Opened once in `main()` and injected here, the
 /// same way `sharedPreferencesProvider` is: opening a SQLCipher database is
@@ -111,37 +112,33 @@ final audioRecorderProvider = Provider<AudioRecorderService>((ref) {
   return service;
 });
 
-/// The default remains mock so the full flow works in demo/test builds. A
-/// production build switches to the external-pack ONNX service with
-/// `--dart-define=SETU_USE_ONNX_ASR=true`.
-final speechToTextProvider = Provider<SpeechToTextService>((ref) {
-  final manager = ref.watch(modelPackManagerProvider);
-  if (const bool.fromEnvironment('SETU_USE_ONNX_ASR', defaultValue: false)) {
-    return OnnxSpeechToTextService(modelPackManager: manager);
-  }
-  return const MockSpeechToTextService();
+/// The one owner of the on-device model pack. Nothing else may touch the
+/// models directory; engines receive `ModelRepository.getModelPath()`.
+final modelRepositoryProvider = Provider<ModelRepository>((ref) {
+  final repository = ModelRepository();
+  unawaited(repository.refresh());
+  ref.onDispose(() => unawaited(repository.dispose()));
+  return repository;
 });
 
-final modelPackManagerProvider = Provider<ModelPackManager>((ref) {
-  final manager = ModelPackManager(
-    manifest: IndicConformerPackCatalog.hindi(),
-    preferences: ref.watch(sharedPreferencesProvider),
-  );
-  unawaited(manager.initialize());
-  ref.onDispose(() => unawaited(manager.dispose()));
-  return manager;
+final modelRepositoryStateProvider = StreamProvider<ModelRepositoryState>((ref) async* {
+  final repository = ref.watch(modelRepositoryProvider);
+  yield repository.state;
+  yield* repository.states;
 });
 
-final modelPackStateProvider = StreamProvider<ModelPackState>((ref) async* {
-  final manager = ref.watch(modelPackManagerProvider);
-  yield manager.state;
-  yield* manager.states;
-});
+/// The engine for this build. A release build always gets the on-device ONNX
+/// implementation; see `AsrServiceFactory`.
+final asrServiceProvider = Provider<AsrService>((ref) =>
+    AsrServiceFactory.create(modelRepository: ref.watch(modelRepositoryProvider)));
+
+final speechToTextProvider = Provider<SpeechToTextService>(
+  (ref) => AsrSpeechToTextService(ref.watch(asrServiceProvider)),
+);
 
 final micRouterProvider = Provider<MicRouter>((ref) => MicRouter(
   recorder: ref.watch(audioRecorderProvider),
   speech: ref.watch(speechToTextProvider),
-  modelPackManager: ref.watch(modelPackManagerProvider),
 ));
 
 final formVoiceControllerProvider = ChangeNotifierProvider<FormVoiceController>((ref) =>

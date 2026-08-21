@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../localization/language_switcher.dart';
 import '../../triage/data/services/permission_service.dart';
 import '../../triage/presentation/providers.dart';
+import '../../../services/model_repository.dart';
 import '../application/live_talk_controller.dart';
 import '../domain/voice_models.dart';
 import 'voice_pack_settings_screen.dart';
@@ -17,8 +18,8 @@ class LiveTalkScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(liveTalkControllerProvider);
     final state = controller.state;
-    final packState = ref.watch(modelPackStateProvider).valueOrNull ??
-        ref.watch(modelPackManagerProvider).state;
+    final packState = ref.watch(modelRepositoryStateProvider).valueOrNull ??
+        ref.watch(modelRepositoryProvider).state;
 
     return Scaffold(
       appBar: AppBar(
@@ -131,16 +132,16 @@ class _ManualTalkEntryState extends State<_ManualTalkEntry> {
 class _PackBanner extends StatelessWidget {
   const _PackBanner({required this.state});
 
-  final ModelPackState state;
+  final ModelRepositoryState state;
 
   @override
   Widget build(BuildContext context) {
-    if (state.status == ModelPackStatus.ready) {
+    if (state.status == ModelRepositoryStatus.ready) {
       return const SizedBox.shrink();
     }
     return MaterialBanner(
       content: Text(
-        state.status == ModelPackStatus.downloading
+        state.status == ModelRepositoryStatus.downloading
             ? 'Voice pack downloading…'
             : 'Voice pack not ready. You can still type manually.',
       ),

@@ -1,21 +1,20 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../services/debug_model_picker.dart';
+import '../../../services/model_repository.dart';
 import '../../triage/presentation/providers.dart';
-import '../data/model_pack_manager.dart';
-import '../domain/voice_models.dart';
 
 class VoicePackSettingsScreen extends ConsumerWidget {
   const VoicePackSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final manager = ref.watch(modelPackManagerProvider);
-    final state = ref.watch(modelPackStateProvider).valueOrNull ?? manager.state;
+    final repository = ref.watch(modelRepositoryProvider);
+    final state = ref.watch(modelRepositoryStateProvider).valueOrNull ?? repository.state;
     final status = _statusLabel(state.status);
-    final isBusy = state.status == ModelPackStatus.downloading;
+    final isBusy = state.isBusy;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Voice pack')),
@@ -61,34 +60,47 @@ class VoicePackSettingsScreen extends ConsumerWidget {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: isBusy ? null : manager.install,
-                      icon: Icon(state.status == ModelPackStatus.failed
+                      onPressed: isBusy
+                          ? null
+                          : () => repository.downloadModel(
+                              IndicConformerManifest.defaultBaseUrl,
+                            ),
+                      icon: Icon(state.status == ModelRepositoryStatus.failed
                           ? Icons.refresh_rounded
                           : Icons.download_rounded),
-                      label: Text(state.status == ModelPackStatus.failed ? 'Retry download' : 'Download voice pack'),
+                      label: Text(state.status == ModelRepositoryStatus.failed
+                          ? 'Retry download'
+                          : 'Download voice pack'),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: isBusy ? null : () => _chooseExternalFolder(context, manager),
-                      icon: const Icon(Icons.folder_open_rounded),
-                      label: const Text('Choose external model folder'),
+                  // Debug-only shortcut: copy an already-downloaded pack off
+                  // local storage instead of pulling 700 MB again. Compiled out
+                  // of profile and release builds — `DebugModelPicker.isAvailable`
+                  // is `kDebugMode`, a compile-time constant, so the tree shaker
+                  // drops both this branch and the picker itself.
+                  if (DebugModelPicker.isAvailable) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: isBusy ? null : () => _pickLocalPack(context, repository),
+                        icon: const Icon(Icons.folder_open_rounded),
+                        label: const Text('DEBUG · load pack from a folder'),
+                      ),
                     ),
-                  ),
-                  if (state.packPath != null) ...[
+                  ],
+                  if (state.path != null) ...[
                     const SizedBox(height: 10),
                     Text(
-                      state.packPath!,
+                      state.path!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                     TextButton.icon(
-                      onPressed: isBusy ? null : manager.clearExternalPackPath,
-                      icon: const Icon(Icons.clear_rounded),
-                      label: const Text('Clear selected folder'),
+                      onPressed: isBusy ? null : repository.deleteModel,
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: const Text('Remove installed pack'),
                     ),
                   ],
                 ],
@@ -105,50 +117,41 @@ class VoicePackSettingsScreen extends ConsumerWidget {
     );
   }
 
-  static Future<void> _chooseExternalFolder(
+  /// Debug-only. The chosen folder is consumed once, by
+  /// [ModelRepository.installFromDirectory], which copies and verifies it into
+  /// the fixed internal path; the path itself is never stored and never reaches
+  /// an inference engine.
+  static Future<void> _pickLocalPack(
     BuildContext context,
-    ModelPackManager manager,
+    ModelRepository repository,
   ) async {
-    try {
-      final selected = await FilePicker.platform.getDirectoryPath(
-        dialogTitle: 'Choose IndicConformer model folder',
-      );
-      if (selected == null || !context.mounted) return;
-      final valid = await manager.setExternalPackPath(selected);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(valid
-              ? 'Voice model is ready for offline use.'
-              : 'Model folder is incomplete or invalid. Manual entry remains available.'),
-        ),
-      );
-    } on Object catch (error) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not choose model folder: $error')),
-      );
-    }
+    final outcome = await DebugModelPicker.pickAndInstall(repository);
+    if (!context.mounted || outcome.status == DebugPickStatus.cancelled) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(outcome.message)));
   }
 
-  static String _statusLabel(ModelPackStatus status) => switch (status) {
-    ModelPackStatus.notInstalled => 'Not installed',
-    ModelPackStatus.downloading => 'Downloading',
-    ModelPackStatus.ready => 'Ready for offline use',
-    ModelPackStatus.failed => 'Download failed',
+  static String _statusLabel(ModelRepositoryStatus status) => switch (status) {
+    ModelRepositoryStatus.notInstalled ||
+    ModelRepositoryStatus.unknown => 'Not installed',
+    ModelRepositoryStatus.downloading => 'Downloading',
+    ModelRepositoryStatus.ready => 'Ready for offline use',
+    ModelRepositoryStatus.failed => 'Download failed',
   };
 
-  static IconData _statusIcon(ModelPackStatus status) => switch (status) {
-    ModelPackStatus.notInstalled => Icons.cloud_download_outlined,
-    ModelPackStatus.downloading => Icons.downloading_rounded,
-    ModelPackStatus.ready => Icons.check_circle_rounded,
-    ModelPackStatus.failed => Icons.error_outline_rounded,
+  static IconData _statusIcon(ModelRepositoryStatus status) => switch (status) {
+    ModelRepositoryStatus.notInstalled ||
+    ModelRepositoryStatus.unknown => Icons.cloud_download_outlined,
+    ModelRepositoryStatus.downloading => Icons.downloading_rounded,
+    ModelRepositoryStatus.ready => Icons.check_circle_rounded,
+    ModelRepositoryStatus.failed => Icons.error_outline_rounded,
   };
 
-  static Color _statusColor(ModelPackStatus status) => switch (status) {
-    ModelPackStatus.notInstalled => AppTheme.yellow,
-    ModelPackStatus.downloading => AppTheme.teal,
-    ModelPackStatus.ready => AppTheme.green,
-    ModelPackStatus.failed => AppTheme.red,
+  static Color _statusColor(ModelRepositoryStatus status) => switch (status) {
+    ModelRepositoryStatus.notInstalled ||
+    ModelRepositoryStatus.unknown => AppTheme.yellow,
+    ModelRepositoryStatus.downloading => AppTheme.teal,
+    ModelRepositoryStatus.ready => AppTheme.green,
+    ModelRepositoryStatus.failed => AppTheme.red,
   };
 }

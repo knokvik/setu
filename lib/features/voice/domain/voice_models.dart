@@ -3,17 +3,10 @@
 /// These types intentionally do not know about Flutter, files, HTTP, or the
 /// clinical rule engine. ASR is a draft-producing capability, not a source of
 /// clinical truth.
-
-enum ModelPackStatus { notInstalled, downloading, ready, failed }
-
-extension ModelPackStatusX on ModelPackStatus {
-  String get wireName => switch (this) {
-    ModelPackStatus.notInstalled => 'NOT_INSTALLED',
-    ModelPackStatus.downloading => 'DOWNLOADING',
-    ModelPackStatus.ready => 'READY',
-    ModelPackStatus.failed => 'FAILED',
-  };
-}
+///
+/// The model pack itself is not modelled here: `lib/services/model_repository.dart`
+/// owns its location, its verification, and the state the settings UI renders.
+library;
 
 enum MicMode { form, talk }
 
@@ -71,76 +64,5 @@ class LanguageSession {
   LanguageSession swap() => LanguageSession(
     myLanguage: otherLanguage,
     otherLanguage: myLanguage,
-  );
-}
-
-class ModelPackFileSpec {
-  const ModelPackFileSpec({
-    required this.relativePath,
-    required this.url,
-    required this.sha256,
-  });
-
-  final String relativePath;
-  final Uri url;
-  final String sha256;
-}
-
-class ModelPackManifest {
-  const ModelPackManifest({
-    required this.id,
-    required this.version,
-    required this.files,
-    required this.languages,
-    this.displayName = 'IndicConformer Hindi voice pack',
-  });
-
-  final String id;
-  final String version;
-  final String displayName;
-  final List<ModelPackFileSpec> files;
-  final Set<String> languages;
-
-  String get fingerprint => '$id-$version';
-}
-
-class ModelPackState {
-  const ModelPackState({
-    required this.status,
-    this.packPath,
-    this.progress = 0,
-    this.error,
-    this.completedFiles = 0,
-    this.totalFiles = 0,
-  });
-
-  const ModelPackState.notInstalled()
-    : this(status: ModelPackStatus.notInstalled);
-
-  final ModelPackStatus status;
-  final String? packPath;
-  final double progress;
-  final String? error;
-  final int completedFiles;
-  final int totalFiles;
-
-  bool get isReady => status == ModelPackStatus.ready && packPath != null;
-
-  ModelPackState copyWith({
-    ModelPackStatus? status,
-    String? packPath,
-    bool clearPackPath = false,
-    double? progress,
-    String? error,
-    bool clearError = false,
-    int? completedFiles,
-    int? totalFiles,
-  }) => ModelPackState(
-    status: status ?? this.status,
-    packPath: clearPackPath ? null : (packPath ?? this.packPath),
-    progress: progress ?? this.progress,
-    error: clearError ? null : (error ?? this.error),
-    completedFiles: completedFiles ?? this.completedFiles,
-    totalFiles: totalFiles ?? this.totalFiles,
   );
 }

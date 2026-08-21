@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,12 +9,14 @@ import '../../auth/application/auth_providers.dart';
 import '../../auth/presentation/sign_in_screen.dart';
 import '../../sync/presentation/sync_status_screen.dart';
 import '../../triage/presentation/providers.dart';
-import '../../voice/data/model_pack_manager.dart';
-import '../../voice/domain/voice_models.dart';
 import '../../voice/presentation/voice_pack_settings_screen.dart';
+import '../../../services/model_repository.dart';
 
-/// One worker-facing settings surface. Model files remain external; this page
-/// only stores and validates their directory path.
+/// One worker-facing settings surface.
+///
+/// The model pack lives at a fixed internal path owned by [ModelRepository];
+/// this page shows its status and can start a download, but never learns or
+/// stores a path of its own.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -23,8 +24,8 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final identity = ref.watch(workerIdentityProvider);
     final session = ref.watch(currentSessionProvider);
-    final manager = ref.watch(modelPackManagerProvider);
-    final voice = ref.watch(modelPackStateProvider).valueOrNull ?? manager.state;
+    final repository = ref.watch(modelRepositoryProvider);
+    final voice = ref.watch(modelRepositoryStateProvider).valueOrNull ?? repository.state;
     final pending = ref.watch(pendingSyncCountProvider);
 
     return Scaffold(
@@ -103,17 +104,26 @@ class SettingsScreen extends ConsumerWidget {
                 _VoiceStatusLine(state: voice),
                 const SizedBox(height: 12),
                 const Text(
-                  'Choose a downloaded IndicConformer folder. The files stay outside the APK and are used offline.',
+                  'The voice pack downloads into private app storage. It is never bundled '
+                  'into the APK, and manual entry always remains available.',
                   style: TextStyle(color: Colors.black54, height: 1.35),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _chooseFolder(context, manager),
-                        icon: const Icon(Icons.folder_open_rounded),
-                        label: const Text('Set model folder'),
+                      child: FilledButton.icon(
+                        onPressed: voice.isBusy
+                            ? null
+                            : () => repository.downloadModel(
+                                IndicConformerManifest.defaultBaseUrl,
+                              ),
+                        icon: Icon(voice.status == ModelRepositoryStatus.failed
+                            ? Icons.refresh_rounded
+                            : Icons.download_rounded),
+                        label: Text(voice.status == ModelRepositoryStatus.failed
+                            ? 'Retry download'
+                            : 'Download voice pack'),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -126,23 +136,10 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: voice.status == ModelPackStatus.downloading ? null : manager.install,
-                    icon: Icon(voice.status == ModelPackStatus.failed
-                        ? Icons.refresh_rounded
-                        : Icons.download_rounded),
-                    label: Text(voice.status == ModelPackStatus.failed
-                        ? 'Retry voice pack download'
-                        : 'Download voice pack'),
-                  ),
-                ),
-                if (voice.packPath != null) ...[
+                if (voice.path != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    voice.packPath!,
+                    voice.path!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, color: Colors.black54),
@@ -215,35 +212,13 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  static String _voiceSummary(ModelPackState state) => switch (state.status) {
-    ModelPackStatus.ready => 'Ready for offline inference',
-    ModelPackStatus.downloading => 'Checking or downloading model files',
-    ModelPackStatus.failed => 'Model unavailable · manual entry available',
-    ModelPackStatus.notInstalled => 'Not set · manual entry available',
+  static String _voiceSummary(ModelRepositoryState state) => switch (state.status) {
+    ModelRepositoryStatus.ready => 'Ready for offline inference',
+    ModelRepositoryStatus.downloading => 'Downloading model files',
+    ModelRepositoryStatus.failed => 'Model unavailable · manual entry available',
+    ModelRepositoryStatus.notInstalled ||
+    ModelRepositoryStatus.unknown => 'Not installed · manual entry available',
   };
-
-  static Future<void> _chooseFolder(BuildContext context, ModelPackManager manager) async {
-    try {
-      final selected = await FilePicker.platform.getDirectoryPath(
-        dialogTitle: 'Choose IndicConformer model folder',
-      );
-      if (selected == null || !context.mounted) return;
-      final valid = await manager.setExternalPackPath(selected);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(valid
-              ? 'Voice model ready for offline use.'
-              : 'Model folder is incomplete. Manual entry remains available.'),
-        ),
-      );
-    } on Object catch (error) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Folder picker unavailable: $error')),
-      );
-    }
-  }
 }
 
 class _SettingsCard extends StatelessWidget {
@@ -280,15 +255,16 @@ class _SettingsCard extends StatelessWidget {
 
 class _VoiceStatusLine extends StatelessWidget {
   const _VoiceStatusLine({required this.state});
-  final ModelPackState state;
+  final ModelRepositoryState state;
 
   @override
   Widget build(BuildContext context) {
     final (label, icon, color) = switch (state.status) {
-      ModelPackStatus.ready => ('READY · offline inference available', Icons.check_circle_rounded, AppTheme.green),
-      ModelPackStatus.downloading => ('DOWNLOADING · please wait', Icons.downloading_rounded, AppTheme.teal),
-      ModelPackStatus.failed => ('INVALID / ERROR · manual entry available', Icons.error_outline_rounded, AppTheme.red),
-      ModelPackStatus.notInstalled => ('NOT SET · manual entry available', Icons.help_outline_rounded, AppTheme.yellow),
+      ModelRepositoryStatus.ready => ('READY · offline inference available', Icons.check_circle_rounded, AppTheme.green),
+      ModelRepositoryStatus.downloading => ('DOWNLOADING · please wait', Icons.downloading_rounded, AppTheme.teal),
+      ModelRepositoryStatus.failed => ('INVALID / ERROR · manual entry available', Icons.error_outline_rounded, AppTheme.red),
+      ModelRepositoryStatus.notInstalled ||
+      ModelRepositoryStatus.unknown => ('NOT INSTALLED · manual entry available', Icons.help_outline_rounded, AppTheme.yellow),
     };
     return Row(
       children: [
