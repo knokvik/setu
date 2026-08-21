@@ -15,7 +15,7 @@
 - Clinical scope: pediatric children 2 months to under 5 years, based on WHO IMCI scope.
 - Current phase: Phase 1 clinical-core and end-to-end UI starter.
 - Memory last verified: 2026-08-21.
-- Current implementation status: recording, permissions, guided assessment, vitals, Human Gate, deterministic triage, local persistence, history, mock voice transcription, and direct Home-page navigation to every implemented screen are implemented. Real ONNX/IndicConformer inference is not implemented yet.
+- Current implementation status: recording, permissions, guided assessment, vitals, Human Gate, deterministic triage, local persistence, history, mock voice transcription, and direct Home-page navigation to every implemented screen are implemented. The demo result route now shows presentation-only hardcoded trace metrics; these values never enter triage. Real ONNX/IndicConformer inference is not implemented yet.
 
 ## 2. Non-negotiable safety rules
 
@@ -85,6 +85,7 @@ Splash/Home
 - `lib/features/home/`: splash/home and navigation.
 - `lib/features/home/presentation/screen_directory_screen.dart`: reusable screen map shown directly on Home and available as a full-page directory.
 - `lib/features/triage/presentation/`: patient, basic info, danger signs, vitals, voice, Human Gate, result screens.
+- `lib/features/triage/presentation/demo_traceability_card.dart`: demo-only hardcoded trace score/completeness card; must remain disconnected from clinical evaluation.
 - `lib/features/history/`: saved local cases list.
 - `lib/core/`: theme, constants, and reusable UI widgets.
 
@@ -212,6 +213,7 @@ Last known verification:
 - Root Dart analysis: passed.
 - `packages/core_triage` analysis: passed.
 - `packages/core_triage` tests: passed, 8 tests.
+- Voice recording screen layout was made scroll-safe for small simulator/device heights; the demo-only trace card is isolated to the preview result route.
 - Full iOS simulator build previously failed in Flutter `impellerc` shader compilation with exit code `-9`; likely Gatekeeper blocking or memory pressure. This is a build-environment issue, not evidence that the clinical core failed.
 
 ## 11. Known gaps and next actions

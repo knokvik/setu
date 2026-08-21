@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../domain/models.dart';
+import 'demo_traceability_card.dart';
 import 'providers.dart';
 
 class ResultScreen extends ConsumerStatefulWidget {
@@ -30,7 +31,17 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     if (_saved) return;
     final draft = ref.read(draftProvider);
     if (draft.patient == null || draft.result == null) return;
-    final visit = Visit(id: const Uuid().v4(), patient: draft.patient!, createdAt: DateTime.now(), symptoms: draft.symptoms, vitals: draft.vitals, freeTextSymptoms: draft.freeTextSymptoms.isEmpty ? draft.transcript : draft.freeTextSymptoms, result: draft.result);
+    final visit = Visit(
+      id: const Uuid().v4(),
+      patient: draft.patient!,
+      createdAt: DateTime.now(),
+      symptoms: draft.symptoms,
+      vitals: draft.vitals,
+      freeTextSymptoms: draft.freeTextSymptoms.isEmpty
+          ? draft.transcript
+          : draft.freeTextSymptoms,
+      result: draft.result,
+    );
     await ref.read(triageRepositoryProvider).saveVisit(visit);
     if (mounted) setState(() => _saved = true);
   }
@@ -41,48 +52,142 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final draft = ref.watch(draftProvider);
     final result = visit?.result ?? draft.result;
     final patient = visit?.patient ?? draft.patient;
-    if (result == null || patient == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (result == null || patient == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     final color = _color(result.flag);
     return Scaffold(
       appBar: AppBar(title: const Text('Triage result / निकाल')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 28), children: [
-        const OfflineBadge(),
-        const SizedBox(height: 18),
-        Container(padding: const EdgeInsets.fromLTRB(20, 26, 20, 24), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(26)), child: Column(children: [
-          Icon(_icon(result.flag), size: 58, color: Colors.white),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        children: [
+          const OfflineBadge(),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: Column(
+              children: [
+                Icon(_icon(result.flag), size: 58, color: Colors.white),
+                const SizedBox(height: 12),
+                Text(
+                  result.flag.label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 28,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  patient.name,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${patient.ageMonths} months · confidence ${(result.confidence * 100).round()}%',
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Why this flag? / कारण',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    result.reason,
+                    style: const TextStyle(fontSize: 17, height: 1.4),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Referral note / रेफरल सूचना',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    result.referralNote,
+                    style: const TextStyle(fontSize: 17, height: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
-          Text(result.flag.label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 8),
-          Text(patient.name, style: const TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text('${patient.ageMonths} months · confidence ${(result.confidence * 100).round()}%', style: const TextStyle(color: Colors.white70)),
-        ])),
-        const SizedBox(height: 18),
-        Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Why this flag? / कारण', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          Text(result.reason, style: const TextStyle(fontSize: 17, height: 1.4)),
-          const SizedBox(height: 16),
-          const Text('Referral note / रेफरल सूचना', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          Text(result.referralNote, style: const TextStyle(fontSize: 17, height: 1.4)),
-        ]))),
-        const SizedBox(height: 12),
-        Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Saved offline / ऑफलाइन जतन', style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.green)),
-          const SizedBox(height: 8),
-          Text(_saved || widget.visit != null ? 'This case is stored on this device. It is ready for a future sync outbox.' : 'Saving locally…'),
-          const SizedBox(height: 8),
-          Text('Ruleset: ${AppConstants.rulesetVersion}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-        ]))),
-        const SizedBox(height: 18),
-        const DisclaimerBanner(),
-        const SizedBox(height: 18),
-        PrimaryAction(label: 'Done / पूर्ण', icon: Icons.check_rounded, onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst)),
-      ]),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Saved offline / ऑफलाइन जतन',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.green,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _saved || widget.visit != null
+                        ? 'This case is stored on this device. It is ready for a future sync outbox.'
+                        : 'Saving locally…',
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Ruleset: ${AppConstants.rulesetVersion}',
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (widget.visit != null) ...[
+            const SizedBox(height: 12),
+            const DemoTraceabilityCard(),
+          ],
+          const SizedBox(height: 18),
+          const DisclaimerBanner(),
+          const SizedBox(height: 18),
+          PrimaryAction(
+            label: 'Done / पूर्ण',
+            icon: Icons.check_rounded,
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+          ),
+        ],
+      ),
     );
   }
 
-  static Color _color(TriageFlag flag) => switch (flag) { TriageFlag.red => AppTheme.red, TriageFlag.yellow => AppTheme.yellow, TriageFlag.green => AppTheme.green, TriageFlag.needsMoreInfo => AppTheme.yellow, TriageFlag.outOfScope => AppTheme.navy };
-  static IconData _icon(TriageFlag flag) => switch (flag) { TriageFlag.red => Icons.priority_high_rounded, TriageFlag.yellow => Icons.schedule_rounded, TriageFlag.green => Icons.check_circle_rounded, TriageFlag.needsMoreInfo => Icons.help_outline_rounded, TriageFlag.outOfScope => Icons.help_rounded };
+  static Color _color(TriageFlag flag) => switch (flag) {
+    TriageFlag.red => AppTheme.red,
+    TriageFlag.yellow => AppTheme.yellow,
+    TriageFlag.green => AppTheme.green,
+    TriageFlag.needsMoreInfo => AppTheme.yellow,
+    TriageFlag.outOfScope => AppTheme.navy,
+  };
+  static IconData _icon(TriageFlag flag) => switch (flag) {
+    TriageFlag.red => Icons.priority_high_rounded,
+    TriageFlag.yellow => Icons.schedule_rounded,
+    TriageFlag.green => Icons.check_circle_rounded,
+    TriageFlag.needsMoreInfo => Icons.help_outline_rounded,
+    TriageFlag.outOfScope => Icons.help_rounded,
+  };
 }
