@@ -83,10 +83,27 @@ class _HumanGateScreenState extends ConsumerState<HumanGateScreen> {
     final session = ref.read(assessmentSessionProvider.notifier);
     final state = ref.read(assessmentSessionProvider);
 
-    if (state is ExtractedDraft) session.send(const QuestionsComplete());
-    // Only accepted values cross the gate. Rejected and untouched drafts are
-    // simply not passed on, so they remain UNKNOWN to the engine.
-    session.send(FieldsConfirmed(Map.of(_accepted)));
+    // Guard against terminal or otherwise invalid states (e.g. PERSISTED_QUEUED
+    // if the user navigated back after completing a previous assessment).
+    if (state is! ExtractedDraft &&
+        state is! Confirmation &&
+        state is! ManualFallback) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
+
+    if (state is ExtractedDraft) {
+      // ExtractedDraft → QuestionsComplete → Confirmation → FieldsConfirmed → MandatoryQuestions
+      session.send(const QuestionsComplete());
+      session.send(FieldsConfirmed(Map.of(_accepted)));
+    } else if (state is Confirmation) {
+      // Confirmation → FieldsConfirmed → MandatoryQuestions
+      session.send(FieldsConfirmed(Map.of(_accepted)));
+    } else if (state is ManualFallback) {
+      // ManualFallback has no extracted fields to confirm; FieldsConfirmed is
+      // not legal here. Skip straight to MandatoryQuestions via QuestionsComplete.
+      session.send(const QuestionsComplete());
+    }
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const GuidedDangerSignsScreen()),

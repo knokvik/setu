@@ -134,7 +134,7 @@ class ProgressHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.stepOf(current: current, total: total),
+          l10n.stepOf(current, total),
           style: const TextStyle(
             fontWeight: FontWeight.w700,
             color: AppTheme.teal,

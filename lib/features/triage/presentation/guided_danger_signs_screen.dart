@@ -73,6 +73,15 @@ class _GuidedDangerSignsScreenState extends ConsumerState<GuidedDangerSignsScree
   Future<void> _finish() async {
     setState(() => _busy = true);
     final session = ref.read(assessmentSessionProvider.notifier);
+
+    // MandatoryQuestions → VitalsCapture requires QuestionsComplete first.
+    // NeedsMoreInfo already sent QuestionsComplete in its own re-entry path
+    // (see _finish's NeedsMoreInfo branch below), so skip for that state.
+    final currentState = ref.read(assessmentSessionProvider);
+    if (currentState is MandatoryQuestions) {
+      session.send(const QuestionsComplete());
+    }
+
     final state = await session.evaluate();
     if (!mounted) return;
 
