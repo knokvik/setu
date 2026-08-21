@@ -45,6 +45,8 @@ class EncryptedDatabaseFactory {
       if (Platform.isAndroid) {
         await applyWorkaroundToOpenSqlCipherOnOldAndroidVersions();
         sqlite_open.open.overrideFor(sqlite_open.OperatingSystem.android, _openCipherOnAndroid);
+      } else if (Platform.isIOS) {
+        sqlite_open.open.overrideFor(sqlite_open.OperatingSystem.iOS, DynamicLibrary.process);
       }
 
       return NativeDatabase(

@@ -12,6 +12,7 @@ import '../../../localization/language_switcher.dart';
 import 'human_gate_screen.dart';
 import '../domain/assessment_flow.dart';
 import 'providers.dart';
+import '../../voice/domain/voice_models.dart';
 
 class VoiceRecordingScreen extends ConsumerStatefulWidget {
   const VoiceRecordingScreen({super.key});
@@ -40,9 +41,10 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
     final status = await ref
         .read(permissionServiceProvider)
         .requestMicrophone();
-    if (status.isGranted) return true;
+    if (status == PermissionStatus.granted) return true;
     if (!mounted) return false;
-    if (status.isPermanentlyDenied || status.isRestricted) {
+    if (status == PermissionStatus.permanentlyDenied ||
+        status == PermissionStatus.restricted) {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
@@ -72,20 +74,31 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
 
   Future<void> _toggleRecording() async {
     if (_recording) {
-      final path = await ref.read(audioRecorderProvider).stop();
+      await ref.read(formVoiceControllerProvider).stop();
+      final state = ref.read(formVoiceControllerProvider).state;
       _timer?.cancel();
       setState(() {
         _recording = false;
-        _recordedPath = path;
+        _recordedPath = state.audioPath;
       });
       return;
     }
     if (!await _ensurePermission()) return;
-    final path = await ref.read(audioRecorderProvider).start();
+    final formController = ref.read(formVoiceControllerProvider);
+    await formController.start(language: _language);
+    final formState = formController.state;
+    if (formState.status == MicStatus.error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(formState.error ?? 'Microphone could not start.')),
+        );
+      }
+      return;
+    }
     setState(() {
       _recording = true;
       _duration = Duration.zero;
-      _recordedPath = path;
+      _recordedPath = formState.audioPath;
     });
     _timer = Timer.periodic(
       const Duration(seconds: 1),
@@ -96,7 +109,7 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
   }
 
   Future<void> _cancelRecording() async {
-    await ref.read(audioRecorderProvider).cancel();
+    await ref.read(formVoiceControllerProvider).cancel();
     _timer?.cancel();
     if (mounted) {
       setState(() {
@@ -127,9 +140,15 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
     setState(() => _processing = true);
     session.send(RecordingFinished(_recordedPath!));
 
-    final transcript = await ref
-        .read(speechToTextProvider)
-        .transcribe(_recordedPath!, language: _language);
+    final transcription = ref.read(formVoiceControllerProvider).state.transcription;
+    if (transcription == null || !transcription.isUsable) {
+      if (mounted) setState(() => _processing = false);
+      session.send(const TranscriptionFailed('voice model unavailable; manual entry selected'));
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const HumanGateScreen()));
+      return;
+    }
+    final transcript = transcription.text;
 
     // Extraction is deterministic and local (§9.1). A failure to load the
     // lexicon must not block the assessment, so it degrades to no drafts.
@@ -148,7 +167,7 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
     session.send(TranscriptionSucceeded(
       fields: drafted,
       transcript: transcript,
-      confidence: 0.8,
+      confidence: transcription.confidence,
     ));
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const HumanGateScreen()));
@@ -179,10 +198,7 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
                 subtitle: l10n.speakSymptomsSubtitle,
               ),
               const SizedBox(height: 12),
-              Text(
-                l10n.mockTranscription,
-                style: const TextStyle(color: Colors.black54),
-              ),
+              _ModelPackHint(state: ref.watch(modelPackStateProvider).valueOrNull),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _language,
@@ -212,6 +228,11 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
                   fontWeight: FontWeight.w800,
                   color: AppTheme.navy,
                 ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _formStateLabel(ref.watch(formVoiceControllerProvider).state.status),
+                style: const TextStyle(color: Colors.black54, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 22),
               GestureDetector(
@@ -278,6 +299,31 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
 
   static String _formatDuration(Duration duration) =>
       '${duration.inMinutes.toString().padLeft(2, '0')}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  static String _formStateLabel(MicStatus status) => switch (status) {
+    MicStatus.ready => 'Ready',
+    MicStatus.listening => 'Listening',
+    MicStatus.processing => 'Processing',
+    MicStatus.error => 'Error',
+    MicStatus.manualFallback => 'Manual fallback',
+  };
+}
+
+class _ModelPackHint extends StatelessWidget {
+  const _ModelPackHint({required this.state});
+
+  final ModelPackState? state;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = switch (state?.status) {
+      ModelPackStatus.ready => 'Voice pack ready · offline transcription',
+      ModelPackStatus.downloading => 'Voice pack downloading · manual entry remains available',
+      ModelPackStatus.failed => 'Voice pack error · use manual entry or retry in settings',
+      _ => 'Voice pack not installed · manual entry remains available',
+    };
+    return Text(text, style: const TextStyle(color: Colors.black54));
+  }
 }
 
 class _Waveform extends StatelessWidget {

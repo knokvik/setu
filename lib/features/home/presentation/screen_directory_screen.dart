@@ -13,6 +13,9 @@ import '../../triage/presentation/patient_screen.dart';
 import '../../triage/presentation/result_screen.dart';
 import '../../triage/presentation/vitals_screen.dart';
 import '../../triage/presentation/voice_recording_screen.dart';
+import '../../voice/presentation/live_talk_screen.dart';
+import '../../voice/presentation/voice_pack_settings_screen.dart';
+import '../../settings/presentation/settings_screen.dart';
 
 /// Full-screen version of the page directory.
 class ScreenDirectoryScreen extends StatelessWidget {
@@ -86,6 +89,24 @@ class ScreenDirectoryContent extends StatelessWidget {
         icon: Icons.mic_rounded,
         builder: (_) => const VoiceRecordingScreen(),
       ),
+      const _PageEntry(
+        title: 'Live Talk',
+        subtitle: 'Two-language conversation transcripts without triage submission',
+        icon: Icons.record_voice_over_rounded,
+        builder: _liveTalkBuilder,
+      ),
+      const _PageEntry(
+        title: 'Voice pack settings',
+        subtitle: 'Download or retry the external IndicConformer pack',
+        icon: Icons.settings_voice_rounded,
+        builder: _voicePackBuilder,
+      ),
+      const _PageEntry(
+        title: 'Settings',
+        subtitle: 'Profile, voice, data and sync, language, and about',
+        icon: Icons.settings_rounded,
+        builder: _settingsBuilder,
+      ),
       _PageEntry(
         title: l10n.confirmDetails,
         subtitle: l10n.screenHumanGateSubtitle,
@@ -143,6 +164,11 @@ class ScreenDirectoryContent extends StatelessWidget {
   }
 
 }
+
+Widget _liveTalkBuilder(BuildContext context) => const LiveTalkScreen();
+Widget _voicePackBuilder(BuildContext context) => const VoicePackSettingsScreen();
+
+Widget _settingsBuilder(BuildContext context) => const SettingsScreen();
 
 class _PageEntry {
   const _PageEntry({

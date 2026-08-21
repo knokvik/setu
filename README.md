@@ -27,6 +27,11 @@ lib/
       data/local/                Drift SQLite schema + outbox
       data/repositories/         domain ↔ local storage mapping
       data/services/             permissions, WAV recording, ASR contracts
+    voice/
+      data/                      external model-pack lifecycle
+      application/               Form Mic, Live Talk, and mic routing
+      presentation/              Live Talk and voice-pack settings
+    settings/                    Profile, voice, data/sync, language, and about
       presentation/              guided multi-step worker flow
 packages/
   core_triage/                  pure Dart clinical rule engine; no Flutter/IO
@@ -41,7 +46,9 @@ assets/
 
 ## Extension points
 
-- `SpeechToTextService` is the ASR boundary. `MockSpeechToTextService` keeps the full flow demoable now; `OnnxSpeechToTextService` documents the future model asset boundary.
+- `SpeechToTextService` is the ASR boundary. `MockSpeechToTextService` keeps the full flow demoable now; `OnnxSpeechToTextService` uses the external `ModelPackManager` and a platform ONNX Runtime bridge. IndicConformer files are never Flutter assets or APK contents.
+- Form Mic transcripts remain drafts until the Human Gate. Live Talk transcripts are conversational only and cannot submit to the triage engine. See [`docs/voice-asr.md`](docs/voice-asr.md).
+- The bottom navigation Settings tab contains Profile, Voice settings, Data & sync, Language, and About. Voice settings can validate an external `indic_conformer_model` folder without bundling it into the APK; missing/failed inference always leaves manual entry available.
 - `ClinicalDecisionModel` is the on-device decision boundary. The starter returns a deterministic explainable result from confirmed/guided fields. Do not make a generative model the source of the triage flag.
 - Drift has `patients`, `visits`, and `outbox` tables. The visit write and outbox write occur in one transaction. SQLCipher/key management can wrap the Drift connection before deployment with real patient data.
 - `TriageDraft.toClinicalJson()` is the structured JSON-like payload for a future validated model adapter.

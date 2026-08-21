@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core_extraction/core_extraction.dart';
 import 'package:core_referral/core_referral.dart';
 import 'package:core_triage/core_triage.dart';
@@ -14,6 +16,11 @@ import '../data/services/speech_to_text_service.dart';
 import '../domain/assessment_flow.dart';
 import '../domain/records.dart';
 import '../domain/repositories.dart';
+import '../../voice/application/form_voice_controller.dart';
+import '../../voice/application/live_talk_controller.dart';
+import '../../voice/application/mic_router.dart';
+import '../../voice/data/model_pack_manager.dart';
+import '../../voice/domain/voice_models.dart';
 
 /// The encrypted local store. Opened once in `main()` and injected here, the
 /// same way `sharedPreferencesProvider` is: opening a SQLCipher database is
@@ -104,7 +111,44 @@ final audioRecorderProvider = Provider<AudioRecorderService>((ref) {
   return service;
 });
 
-final speechToTextProvider = Provider<SpeechToTextService>((ref) => const MockSpeechToTextService());
+/// The default remains mock so the full flow works in demo/test builds. A
+/// production build switches to the external-pack ONNX service with
+/// `--dart-define=SETU_USE_ONNX_ASR=true`.
+final speechToTextProvider = Provider<SpeechToTextService>((ref) {
+  final manager = ref.watch(modelPackManagerProvider);
+  if (const bool.fromEnvironment('SETU_USE_ONNX_ASR', defaultValue: false)) {
+    return OnnxSpeechToTextService(modelPackManager: manager);
+  }
+  return const MockSpeechToTextService();
+});
+
+final modelPackManagerProvider = Provider<ModelPackManager>((ref) {
+  final manager = ModelPackManager(
+    manifest: IndicConformerPackCatalog.hindi(),
+    preferences: ref.watch(sharedPreferencesProvider),
+  );
+  unawaited(manager.initialize());
+  ref.onDispose(() => unawaited(manager.dispose()));
+  return manager;
+});
+
+final modelPackStateProvider = StreamProvider<ModelPackState>((ref) async* {
+  final manager = ref.watch(modelPackManagerProvider);
+  yield manager.state;
+  yield* manager.states;
+});
+
+final micRouterProvider = Provider<MicRouter>((ref) => MicRouter(
+  recorder: ref.watch(audioRecorderProvider),
+  speech: ref.watch(speechToTextProvider),
+  modelPackManager: ref.watch(modelPackManagerProvider),
+));
+
+final formVoiceControllerProvider = ChangeNotifierProvider<FormVoiceController>((ref) =>
+    FormVoiceController(router: ref.watch(micRouterProvider)));
+
+final liveTalkControllerProvider = ChangeNotifierProvider<LiveTalkController>((ref) =>
+    LiveTalkController(router: ref.watch(micRouterProvider)));
 
 /// The bundled clinical lexicon (§9.3). Null until it loads; the voice path
 /// simply skips extraction until then rather than blocking the assessment.

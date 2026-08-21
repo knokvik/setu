@@ -115,6 +115,7 @@ class _HumanGateScreenState extends ConsumerState<HumanGateScreen> {
     final l10n = AppLocalizations.of(context);
     final pending = _pending;
     final draft = _draft;
+    final manualFallback = ref.read(assessmentSessionProvider) is ManualFallback;
 
     return Scaffold(
       appBar: AppBar(
@@ -129,6 +130,19 @@ class _HumanGateScreenState extends ConsumerState<HumanGateScreen> {
           children: [
             SectionTitle(l10n.humanGate, subtitle: l10n.humanGateSubtitle),
             const SizedBox(height: 12),
+
+            if (manualFallback) ...[
+              Card(
+                color: const Color(0xFFFFF5E3),
+                child: const ListTile(
+                  contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  leading: Icon(Icons.keyboard_alt_rounded, color: AppTheme.yellow),
+                  title: Text('Manual entry available'),
+                  subtitle: Text('Voice inference was unavailable. Continue by answering the questions manually.'),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
 
             if (draft?.capture.transcriptRaw != null) ...[
               Container(

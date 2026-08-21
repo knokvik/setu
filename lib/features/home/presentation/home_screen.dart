@@ -19,6 +19,9 @@ import '../../triage/presentation/providers.dart';
 import '../../triage/presentation/saved_case_screen.dart';
 import '../../triage/presentation/vitals_screen.dart';
 import '../../triage/presentation/voice_recording_screen.dart';
+import '../../voice/presentation/live_talk_screen.dart';
+import '../../voice/presentation/voice_pack_settings_screen.dart';
+import '../../settings/presentation/settings_screen.dart';
 import 'screen_directory_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -34,7 +37,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openHistory() {
     _scaffoldKey.currentState?.closeDrawer();
+    setState(() => _tab = 2);
+  }
+
+  void _openLiveTalk() {
+    _scaffoldKey.currentState?.closeDrawer();
     setState(() => _tab = 1);
+  }
+
+  void _openSettings() {
+    _scaffoldKey.currentState?.closeDrawer();
+    setState(() => _tab = 3);
   }
 
   @override
@@ -48,14 +61,19 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() => _tab = 0);
         },
         onHistory: _openHistory,
+        onLiveTalk: _openLiveTalk,
+        onSettings: _openSettings,
       ),
       body: SafeArea(
-        child: _tab == 0
-            ? _HomeBody(
-                onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
-                onOpenHistory: _openHistory,
-              )
-            : const HistoryScreen(),
+        child: switch (_tab) {
+          0 => _HomeBody(
+            onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
+            onOpenHistory: _openHistory,
+          ),
+          1 => const LiveTalkScreen(),
+          2 => const HistoryScreen(),
+          _ => const SettingsScreen(),
+        },
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
@@ -66,10 +84,20 @@ class _HomeScreenState extends State<HomeScreen> {
             selectedIcon: Icon(Icons.home),
             label: l10n.home,
           ),
+          const NavigationDestination(
+            icon: Icon(Icons.mic_none_rounded),
+            selectedIcon: Icon(Icons.mic_rounded),
+            label: 'Live Talk',
+          ),
           NavigationDestination(
             icon: Icon(Icons.history_outlined),
             selectedIcon: Icon(Icons.history),
             label: l10n.history,
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings_rounded),
+            label: 'Settings',
           ),
         ],
       ),
@@ -931,10 +959,12 @@ class _HomeCaseCard extends StatelessWidget {
 }
 
 class _SetuDrawer extends StatelessWidget {
-  const _SetuDrawer({required this.onHome, required this.onHistory});
+  const _SetuDrawer({required this.onHome, required this.onHistory, required this.onLiveTalk, required this.onSettings});
 
   final VoidCallback onHome;
   final VoidCallback onHistory;
+  final VoidCallback onLiveTalk;
+  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -991,6 +1021,21 @@ class _SetuDrawer extends StatelessWidget {
               leading: const Icon(Icons.history_rounded),
               title: Text(l10n.savedCases),
               onTap: onHistory,
+            ),
+            ListTile(
+              leading: const Icon(Icons.record_voice_over_rounded),
+              title: const Text('Live Talk'),
+              onTap: onLiveTalk,
+            ),
+            ListTile(
+              leading: const Icon(Icons.settings_voice_rounded),
+              title: const Text('Voice pack settings'),
+              onTap: () => _push(context, const VoicePackSettingsScreen()),
+            ),
+            ListTile(
+              leading: const Icon(Icons.settings_rounded),
+              title: const Text('Settings'),
+              onTap: onSettings,
             ),
             ListTile(
               leading: const Icon(Icons.grid_view_rounded),

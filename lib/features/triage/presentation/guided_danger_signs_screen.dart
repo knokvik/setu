@@ -11,6 +11,7 @@ import 'providers.dart';
 import 'question_catalogue.dart';
 import 'result_screen.dart';
 import 'vitals_screen.dart';
+import '../../voice/presentation/form_mic_button.dart';
 
 /// §10.5 — one question per screen, phrased as something the worker can
 /// physically observe, covering every field the ruleset's RED rules need.
@@ -276,6 +277,15 @@ class _AnswerAreaState extends State<_AnswerArea> {
               errorText: _error,
             ),
             onChanged: (_) => setState(() => _error = null),
+          ),
+          const SizedBox(height: 12),
+          FormMicButton(
+            language: Localizations.localeOf(context).languageCode,
+            onTranscript: (text) {
+              _controller.text = text;
+              _controller.selection = TextSelection.collapsed(offset: text.length);
+              setState(() => _error = null);
+            },
           ),
           const SizedBox(height: 20),
           // Counting breaths by eye for a full minute is error-prone, so the
