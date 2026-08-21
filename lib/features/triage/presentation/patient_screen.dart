@@ -4,6 +4,9 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../localization/language_switcher.dart';
+import '../../../localization/localization_extensions.dart';
 import '../domain/models.dart';
 import 'basic_info_screen.dart';
 import 'guided_danger_signs_screen.dart';
@@ -30,9 +33,18 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final patients = ref.watch(patientsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('New patient / रुग्ण निवडा')),
+      appBar: AppBar(
+        title: Text(l10n.newPatient),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: LanguageSwitcher(),
+          ),
+        ],
+      ),
       body: patients.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const _CreatePatientPrompt(),
@@ -41,13 +53,10 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
           children: [
             const OfflineBadge(),
             const SizedBox(height: 22),
-            const SectionTitle(
-              'Who are you checking?',
-              subtitle: 'आजची तपासणी कोणासाठी?',
-            ),
+            SectionTitle(l10n.whoChecking, subtitle: l10n.whoCheckingSubtitle),
             const SizedBox(height: 18),
             PrimaryAction(
-              label: 'Add new patient / नवीन रुग्ण',
+              label: l10n.addNewPatient,
               icon: Icons.person_add_alt_1_rounded,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const BasicInfoScreen()),
@@ -55,8 +64,8 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
             ),
             if (items.isNotEmpty) ...[
               const SizedBox(height: 26),
-              const Text(
-                'Saved patients / जतन रुग्ण',
+              Text(
+                l10n.savedPatients,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 10),
@@ -79,7 +88,7 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       subtitle: Text(
-                        '${patient.ageMonths} months · ${patient.sex.label}',
+                        '${l10n.ageMonthsValue(patient.ageMonths)} · ${l10n.sexLabel(patient.sex)}',
                       ),
                       trailing: const Icon(Icons.arrow_forward_rounded),
                       onTap: () {
@@ -107,19 +116,17 @@ class _CreatePatientPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'No saved patient list available. You can still create a new patient.',
-              textAlign: TextAlign.center,
-            ),
+            Text(l10n.noSavedPatients, textAlign: TextAlign.center),
             const SizedBox(height: 18),
             PrimaryAction(
-              label: 'Create patient',
+              label: l10n.addNewPatient,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const BasicInfoScreen()),
               ),

@@ -20,14 +20,18 @@ extension ClinicalSourceX on ClinicalSource {
   };
 
   bool get visibleToEngine => switch (this) {
-    ClinicalSource.confirmedByWorker || ClinicalSource.guidedAnswer || ClinicalSource.measured || ClinicalSource.notAvailable => true,
+    ClinicalSource.confirmedByWorker ||
+    ClinicalSource.guidedAnswer ||
+    ClinicalSource.measured ||
+    ClinicalSource.notAvailable => true,
     ClinicalSource.unset || ClinicalSource.extractedUnconfirmed => false,
   };
 
-  static ClinicalSource fromWire(Object? value) => ClinicalSource.values.firstWhere(
-    (source) => source.wireName == value,
-    orElse: () => ClinicalSource.unset,
-  );
+  static ClinicalSource fromWire(Object? value) =>
+      ClinicalSource.values.firstWhere(
+        (source) => source.wireName == value,
+        orElse: () => ClinicalSource.unset,
+      );
 }
 
 class SourcedValue {
@@ -38,7 +42,8 @@ class SourcedValue {
 
   bool get isUnknown => !source.visibleToEngine || value == null;
   bool get isUnobtainable => source == ClinicalSource.notAvailable;
-  bool get isKnown => source.visibleToEngine && !isUnobtainable && value != null;
+  bool get isKnown =>
+      source.visibleToEngine && !isUnobtainable && value != null;
 
   Object? get projectedValue {
     if (isUnobtainable) return const UnobtainableValue();
@@ -50,7 +55,10 @@ class SourcedValue {
 
   factory SourcedValue.fromJson(Object? raw) {
     if (raw is Map<String, dynamic>) {
-      return SourcedValue(value: raw['value'], source: ClinicalSourceX.fromWire(raw['source']));
+      return SourcedValue(
+        value: raw['value'],
+        source: ClinicalSourceX.fromWire(raw['source']),
+      );
     }
     return SourcedValue(value: raw, source: ClinicalSource.unset);
   }
@@ -111,13 +119,28 @@ class ClinicalAssessment {
   final bool? symptomsImproved;
 
   SourcedValue valueAt(String path) {
-    if (path == 'patient.age_months') return SourcedValue(value: ageMonths, source: ClinicalSource.measured);
-    if (path == 'patient.sex') return SourcedValue(value: sex.wireName, source: ClinicalSource.confirmedByWorker);
-    if (path == 'worker_override.escalate_to_red') return SourcedValue(value: workerOverride.escalateToRed ? 'YES' : 'NO', source: ClinicalSource.guidedAnswer);
-    return fields[path] ?? const SourcedValue(value: null, source: ClinicalSource.unset);
+    if (path == 'patient.age_months')
+      return SourcedValue(value: ageMonths, source: ClinicalSource.measured);
+    if (path == 'patient.sex')
+      return SourcedValue(
+        value: sex.wireName,
+        source: ClinicalSource.confirmedByWorker,
+      );
+    if (path == 'worker_override.escalate_to_red')
+      return SourcedValue(
+        value: workerOverride.escalateToRed ? 'YES' : 'NO',
+        source: ClinicalSource.guidedAnswer,
+      );
+    return fields[path] ??
+        const SourcedValue(value: null, source: ClinicalSource.unset);
   }
 
-  ClinicalAssessment copyWith({Map<String, SourcedValue>? fields, WorkerOverride? workerOverride, String? previousBand, bool? symptomsImproved}) => ClinicalAssessment(
+  ClinicalAssessment copyWith({
+    Map<String, SourcedValue>? fields,
+    WorkerOverride? workerOverride,
+    String? previousBand,
+    bool? symptomsImproved,
+  }) => ClinicalAssessment(
     ageMonths: ageMonths,
     sex: sex,
     fields: fields ?? this.fields,
@@ -127,11 +150,10 @@ class ClinicalAssessment {
   );
 
   JsonMap toJson() => {
-    'patient': {
-      'age_months': ageMonths,
-      'sex': sex.wireName,
+    'patient': {'age_months': ageMonths, 'sex': sex.wireName},
+    'fields': {
+      for (final entry in fields.entries) entry.key: entry.value.toJson(),
     },
-    'fields': {for (final entry in fields.entries) entry.key: entry.value.toJson()},
     'worker_override': {
       'escalate_to_red': workerOverride.escalateToRed,
       'note': workerOverride.note,
@@ -141,15 +163,26 @@ class ClinicalAssessment {
   };
 
   factory ClinicalAssessment.fromJson(JsonMap json) {
-    final patient = (json['patient'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
-    final rawFields = (json['fields'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
-    final override = (json['worker_override'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final patient =
+        (json['patient'] as Map?)?.cast<String, dynamic>() ??
+        const <String, dynamic>{};
+    final rawFields =
+        (json['fields'] as Map?)?.cast<String, dynamic>() ??
+        const <String, dynamic>{};
+    final override =
+        (json['worker_override'] as Map?)?.cast<String, dynamic>() ??
+        const <String, dynamic>{};
     return ClinicalAssessment(
       ageMonths: (patient['age_months'] as num?)?.toInt() ?? -1,
       sex: PatientSexX.fromWire(patient['sex']),
-      fields: {for (final entry in rawFields.entries) entry.key: SourcedValue.fromJson(entry.value)},
+      fields: {
+        for (final entry in rawFields.entries)
+          entry.key: SourcedValue.fromJson(entry.value),
+      },
       workerOverride: WorkerOverride(
-        escalateToRed: override['escalate_to_red'] == true || override['escalate_to_red'] == 'YES',
+        escalateToRed:
+            override['escalate_to_red'] == true ||
+            override['escalate_to_red'] == 'YES',
         note: override['note'] as String?,
       ),
       previousBand: json['previous_band'] as String?,
@@ -182,12 +215,27 @@ enum RuleSeverity { red, yellow, green }
 
 extension RuleSeverityX on RuleSeverity {
   String get wireName => name.toUpperCase();
-  int get rank => switch (this) { RuleSeverity.red => 3, RuleSeverity.yellow => 2, RuleSeverity.green => 1 };
-  static RuleSeverity fromWire(Object? value) => RuleSeverity.values.firstWhere((item) => item.wireName == value, orElse: () => RuleSeverity.green);
+  int get rank => switch (this) {
+    RuleSeverity.red => 3,
+    RuleSeverity.yellow => 2,
+    RuleSeverity.green => 1,
+  };
+  static RuleSeverity fromWire(Object? value) => RuleSeverity.values.firstWhere(
+    (item) => item.wireName == value,
+    orElse: () => RuleSeverity.green,
+  );
 }
 
 class FiredRule {
-  const FiredRule({required this.ruleId, required this.severity, required this.category, required this.reasonKey, required this.reasonText, required this.evidence, this.sourceRef});
+  const FiredRule({
+    required this.ruleId,
+    required this.severity,
+    required this.category,
+    required this.reasonKey,
+    required this.reasonText,
+    required this.evidence,
+    this.sourceRef,
+  });
 
   final String ruleId;
   final RuleSeverity severity;
@@ -229,12 +277,16 @@ class ClinicalTriageResult {
   final String rulesetVersion;
   final String engineVersion;
 
-  bool get hasExplanation => firedRules.isNotEmpty && firedRules.every((rule) => rule.reasonText.trim().isNotEmpty);
+  bool get hasExplanation =>
+      firedRules.isNotEmpty &&
+      firedRules.every((rule) => rule.reasonText.trim().isNotEmpty);
   String get reason => firedRules.map((rule) => rule.reasonText).join(' ');
 
   JsonMap toJson() => {
     'band': band.wireName,
-    'fired_rules': firedRules.map((rule) => rule.toJson()).toList(growable: false),
+    'fired_rules': firedRules
+        .map((rule) => rule.toJson())
+        .toList(growable: false),
     'blocking_questions': blockingQuestions,
     'floored_by': flooredBy,
     'escalated_by_worker': escalatedByWorker,

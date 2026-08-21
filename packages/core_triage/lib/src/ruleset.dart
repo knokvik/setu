@@ -8,7 +8,13 @@ class RuleSetParseException implements Exception {
 }
 
 class RuleSet {
-  RuleSet({required this.id, required this.version, required this.sourceNote, required this.clinicalSignoffStatus, required this.rules});
+  RuleSet({
+    required this.id,
+    required this.version,
+    required this.sourceNote,
+    required this.clinicalSignoffStatus,
+    required this.rules,
+  });
 
   final String id;
   final String version;
@@ -18,22 +24,38 @@ class RuleSet {
 
   factory RuleSet.fromJson(JsonMap json) {
     final rawRules = json['rules'];
-    if (json['ruleset_id'] is! String || json['ruleset_version'] is! String || rawRules is! List) {
-      throw const RuleSetParseException('ruleset_id, ruleset_version, and rules are required');
+    if (json['ruleset_id'] is! String ||
+        json['ruleset_version'] is! String ||
+        rawRules is! List) {
+      throw const RuleSetParseException(
+        'ruleset_id, ruleset_version, and rules are required',
+      );
     }
-    final rules = rawRules.map((raw) => RuleDefinition.fromJson((raw as Map).cast<String, dynamic>())).toList(growable: false);
+    final rules = rawRules
+        .map(
+          (raw) =>
+              RuleDefinition.fromJson((raw as Map).cast<String, dynamic>()),
+        )
+        .toList(growable: false);
     final ids = <String>{};
     for (final rule in rules) {
-      if (!ids.add(rule.id)) throw RuleSetParseException('duplicate rule id: ${rule.id}');
-      if (rule.severity == RuleSeverity.red && rule.requires.isEmpty && rule.composite == null) {
-        throw RuleSetParseException('RED rule ${rule.id} must declare requires or a composite');
+      if (!ids.add(rule.id))
+        throw RuleSetParseException('duplicate rule id: ${rule.id}');
+      if (rule.severity == RuleSeverity.red &&
+          rule.requires.isEmpty &&
+          rule.composite == null) {
+        throw RuleSetParseException(
+          'RED rule ${rule.id} must declare requires or a composite',
+        );
       }
     }
     return RuleSet(
       id: json['ruleset_id'] as String,
       version: json['ruleset_version'] as String,
       sourceNote: json['source_note'] as String? ?? '',
-      clinicalSignoffStatus: ((json['clinical_signoff'] as Map?)?['status'] as String?) ?? 'PENDING',
+      clinicalSignoffStatus:
+          ((json['clinical_signoff'] as Map?)?['status'] as String?) ??
+          'PENDING',
       rules: rules,
     );
   }
@@ -47,7 +69,19 @@ class RuleSet {
 }
 
 class RuleDefinition {
-  RuleDefinition({required this.id, required this.category, required this.severity, required this.requires, required this.when, required this.reasonKey, required this.reasonText, required this.adviceKey, required this.evidenceFields, required this.sourceRef, this.composite});
+  RuleDefinition({
+    required this.id,
+    required this.category,
+    required this.severity,
+    required this.requires,
+    required this.when,
+    required this.reasonKey,
+    required this.reasonText,
+    required this.adviceKey,
+    required this.evidenceFields,
+    required this.sourceRef,
+    this.composite,
+  });
 
   final String id;
   final String category;
@@ -62,20 +96,35 @@ class RuleDefinition {
   final CompositeTrigger? composite;
 
   factory RuleDefinition.fromJson(JsonMap json) {
-    if (json['id'] is! String || json['category'] is! String || json['severity'] is! String || json['when'] is! Map) {
-      throw const RuleSetParseException('rule requires id, category, severity, and when');
+    if (json['id'] is! String ||
+        json['category'] is! String ||
+        json['severity'] is! String ||
+        json['when'] is! Map) {
+      throw const RuleSetParseException(
+        'rule requires id, category, severity, and when',
+      );
     }
-    final rawReasonText = (json['reason_text'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final rawReasonText =
+        (json['reason_text'] as Map?)?.cast<String, dynamic>() ??
+        const <String, dynamic>{};
     return RuleDefinition(
       id: json['id'] as String,
       category: json['category'] as String,
       severity: RuleSeverityX.fromWire(json['severity']),
       requires: (json['requires'] as List<dynamic>? ?? const []).cast<String>(),
-      when: ConditionNode.fromJson((json['when'] as Map).cast<String, dynamic>()),
+      when: ConditionNode.fromJson(
+        (json['when'] as Map).cast<String, dynamic>(),
+      ),
       reasonKey: json['reason_key'] as String? ?? 'reason.${json['id']}',
-      reasonText: {for (final entry in rawReasonText.entries) entry.key: entry.value.toString()},
-      adviceKey: json['advice_key'] as String? ?? 'advice.${(json['severity'] as String).toLowerCase()}',
-      evidenceFields: (json['evidence_fields'] as List<dynamic>? ?? const []).cast<String>(),
+      reasonText: {
+        for (final entry in rawReasonText.entries)
+          entry.key: entry.value.toString(),
+      },
+      adviceKey:
+          json['advice_key'] as String? ??
+          'advice.${(json['severity'] as String).toLowerCase()}',
+      evidenceFields: (json['evidence_fields'] as List<dynamic>? ?? const [])
+          .cast<String>(),
       sourceRef: json['source_ref'] as String?,
       composite: CompositeTrigger.fromJson(json['composite']),
     );
@@ -89,7 +138,10 @@ class CompositeTrigger {
 
   static CompositeTrigger? fromJson(Object? raw) {
     if (raw is! Map) return null;
-    return CompositeTrigger(type: raw['type'] as String, threshold: (raw['threshold'] as num?)?.toInt() ?? 0);
+    return CompositeTrigger(
+      type: raw['type'] as String,
+      threshold: (raw['threshold'] as num?)?.toInt() ?? 0,
+    );
   }
 }
 
@@ -97,10 +149,30 @@ sealed class ConditionNode {
   const ConditionNode();
 
   factory ConditionNode.fromJson(JsonMap json) {
-    if (json.containsKey('all')) return AllCondition((json['all'] as List).map((item) => ConditionNode.fromJson((item as Map).cast<String, dynamic>())).toList(growable: false));
-    if (json.containsKey('any')) return AnyCondition((json['any'] as List).map((item) => ConditionNode.fromJson((item as Map).cast<String, dynamic>())).toList(growable: false));
-    if (json.containsKey('not')) return NotCondition(ConditionNode.fromJson((json['not'] as Map).cast<String, dynamic>()));
-    if (json['field'] is String && json['op'] is String) return PredicateCondition.fromJson(json);
+    if (json.containsKey('all'))
+      return AllCondition(
+        (json['all'] as List)
+            .map(
+              (item) =>
+                  ConditionNode.fromJson((item as Map).cast<String, dynamic>()),
+            )
+            .toList(growable: false),
+      );
+    if (json.containsKey('any'))
+      return AnyCondition(
+        (json['any'] as List)
+            .map(
+              (item) =>
+                  ConditionNode.fromJson((item as Map).cast<String, dynamic>()),
+            )
+            .toList(growable: false),
+      );
+    if (json.containsKey('not'))
+      return NotCondition(
+        ConditionNode.fromJson((json['not'] as Map).cast<String, dynamic>()),
+      );
+    if (json['field'] is String && json['op'] is String)
+      return PredicateCondition.fromJson(json);
     throw const RuleSetParseException('invalid condition node');
   }
 }
@@ -121,7 +193,15 @@ class NotCondition extends ConditionNode {
 }
 
 class PredicateCondition extends ConditionNode {
-  const PredicateCondition({required this.field, required this.operator, this.value, this.values, this.thresholdTable, this.countFields, this.countConditions});
+  const PredicateCondition({
+    required this.field,
+    required this.operator,
+    this.value,
+    this.values,
+    this.thresholdTable,
+    this.countFields,
+    this.countConditions,
+  });
   final String field;
   final String operator;
   final Object? value;
@@ -137,7 +217,12 @@ class PredicateCondition extends ConditionNode {
     values: (json['values'] as List<dynamic>?)?.cast<Object?>(),
     thresholdTable: ThresholdTable.fromJson(json['threshold_table']),
     countFields: (json['fields'] as List<dynamic>?)?.cast<String>(),
-    countConditions: (json['conditions'] as List<dynamic>?)?.map((item) => ConditionNode.fromJson((item as Map).cast<String, dynamic>())).toList(growable: false),
+    countConditions: (json['conditions'] as List<dynamic>?)
+        ?.map(
+          (item) =>
+              ConditionNode.fromJson((item as Map).cast<String, dynamic>()),
+        )
+        .toList(growable: false),
   );
 }
 
@@ -151,16 +236,26 @@ class ThresholdTable {
     final map = raw.cast<String, dynamic>();
     return ThresholdTable(
       keyField: map['key_field'] as String,
-      bands: (map['bands'] as List).map((item) {
-        final band = (item as Map).cast<String, dynamic>();
-        return ThresholdBand(min: (band['min'] as num).toInt(), max: (band['max'] as num).toInt(), value: band['value']);
-      }).toList(growable: false),
+      bands: (map['bands'] as List)
+          .map((item) {
+            final band = (item as Map).cast<String, dynamic>();
+            return ThresholdBand(
+              min: (band['min'] as num).toInt(),
+              max: (band['max'] as num).toInt(),
+              value: band['value'],
+            );
+          })
+          .toList(growable: false),
     );
   }
 }
 
 class ThresholdBand {
-  const ThresholdBand({required this.min, required this.max, required this.value});
+  const ThresholdBand({
+    required this.min,
+    required this.max,
+    required this.value,
+  });
   final int min;
   final int max;
   final Object? value;

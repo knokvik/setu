@@ -5,6 +5,9 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../localization/language_switcher.dart';
+import '../../../localization/localization_extensions.dart';
 import '../domain/models.dart';
 import 'demo_traceability_card.dart';
 import 'providers.dart';
@@ -48,6 +51,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final visit = widget.visit;
     final draft = ref.watch(draftProvider);
     final result = visit?.result ?? draft.result;
@@ -57,7 +61,15 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     }
     final color = _color(result.flag);
     return Scaffold(
-      appBar: AppBar(title: const Text('Triage result / निकाल')),
+      appBar: AppBar(
+        title: Text(l10n.triageResult),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: LanguageSwitcher(),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: [
@@ -74,7 +86,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 Icon(_icon(result.flag), size: 58, color: Colors.white),
                 const SizedBox(height: 12),
                 Text(
-                  result.flag.label,
+                  l10n.triageFlagLabel(result.flag),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 28,
@@ -93,7 +105,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${patient.ageMonths} months · confidence ${(result.confidence * 100).round()}%',
+                  '${l10n.ageMonthsValue(patient.ageMonths)} · ${l10n.confidenceValue((result.confidence * 100).round())}',
                   style: const TextStyle(color: Colors.white70),
                 ),
               ],
@@ -106,8 +118,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Why this flag? / कारण',
+                  Text(
+                    l10n.whyFlag,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
@@ -116,8 +128,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                     style: const TextStyle(fontSize: 17, height: 1.4),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Referral note / रेफरल सूचना',
+                  Text(
+                    l10n.referralNote,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
@@ -136,8 +148,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Saved offline / ऑफलाइन जतन',
+                  Text(
+                    l10n.savedOffline,
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: AppTheme.green,
@@ -146,12 +158,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   const SizedBox(height: 8),
                   Text(
                     _saved || widget.visit != null
-                        ? 'This case is stored on this device. It is ready for a future sync outbox.'
-                        : 'Saving locally…',
+                        ? l10n.caseStored
+                        : l10n.savingLocally,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Ruleset: ${AppConstants.rulesetVersion}',
+                    '${l10n.ruleset}: ${AppConstants.rulesetVersion}',
                     style: const TextStyle(fontSize: 12, color: Colors.black54),
                   ),
                 ],
@@ -166,7 +178,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
           const DisclaimerBanner(),
           const SizedBox(height: 18),
           PrimaryAction(
-            label: 'Done / पूर्ण',
+            label: l10n.done,
             icon: Icons.check_rounded,
             onPressed: () =>
                 Navigator.of(context).popUntil((route) => route.isFirst),

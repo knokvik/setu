@@ -6,6 +6,8 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../localization/language_switcher.dart';
 import 'human_gate_screen.dart';
 import 'providers.dart';
 
@@ -32,6 +34,7 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
   }
 
   Future<bool> _ensurePermission() async {
+    final l10n = AppLocalizations.of(context);
     final status = await ref
         .read(permissionServiceProvider)
         .requestMicrophone();
@@ -41,29 +44,26 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Microphone permission needed'),
-          content: const Text(
-            'Please allow microphone access in Settings to record a voice note.',
-          ),
+          title: Text(l10n.microphonePermissionNeeded),
+          content: Text(l10n.microphonePermissionDescription),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
                 ref.read(permissionServiceProvider).openSettings();
               },
-              child: const Text('Open settings'),
+              child: Text(l10n.openSettings),
             ),
           ],
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Microphone permission was not granted.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.microphoneDenied)));
     }
     return false;
   }
@@ -127,8 +127,17 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Voice note / आवाज नोंद')),
+      appBar: AppBar(
+        title: Text(l10n.voiceNote),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: LanguageSwitcher(),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
@@ -136,24 +145,22 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
             children: [
               const ProgressHeader(current: 5, total: 6),
               const SizedBox(height: 28),
-              const SectionTitle(
-                'Speak the symptoms',
-                subtitle: 'लक्षणे हिंदी किंवा मराठीत बोला',
+              SectionTitle(
+                l10n.speakSymptoms,
+                subtitle: l10n.speakSymptomsSubtitle,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'This starter uses mock transcription. The saved WAV file is ready for an offline ONNX model.',
-                style: TextStyle(color: Colors.black54),
+              Text(
+                l10n.mockTranscription,
+                style: const TextStyle(color: Colors.black54),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _language,
-                decoration: const InputDecoration(
-                  labelText: 'Voice language / आवाज भाषा',
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'hi', child: Text('Hindi / हिंदी')),
-                  DropdownMenuItem(value: 'mr', child: Text('Marathi / मराठी')),
+                decoration: InputDecoration(labelText: l10n.voiceLanguage),
+                items: [
+                  DropdownMenuItem(value: 'hi', child: Text(l10n.hindi)),
+                  DropdownMenuItem(value: 'mr', child: Text(l10n.marathi)),
                 ],
                 onChanged: _recording
                     ? null
@@ -205,9 +212,7 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
               ),
               const SizedBox(height: 18),
               Text(
-                _recording
-                    ? 'Tap to stop / थांबवा'
-                    : 'Tap to record / रेकॉर्ड करा',
+                _recording ? l10n.tapToStop : l10n.tapToRecord,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 20),
@@ -215,13 +220,13 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
                 OutlinedButton.icon(
                   onPressed: _cancelRecording,
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Cancel recording / रद्द करा'),
+                  label: Text(l10n.cancelRecording),
                 )
               else
                 PrimaryAction(
                   label: _processing
-                      ? 'Processing voice…'
-                      : 'Continue to review / तपासा',
+                      ? l10n.processingVoice
+                      : l10n.continueReview,
                   icon: _processing
                       ? Icons.hourglass_top_rounded
                       : Icons.arrow_forward_rounded,
@@ -233,7 +238,7 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const HumanGateScreen()),
                   ),
-                  child: const Text('Skip voice note / आवाज वगळा'),
+                  child: Text(l10n.skipVoice),
                 ),
             ],
           ),

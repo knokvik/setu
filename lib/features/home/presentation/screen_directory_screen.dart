@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../localization/language_switcher.dart';
 import '../../history/presentation/history_screen.dart';
 import '../../triage/domain/models.dart';
 import '../../triage/presentation/basic_info_screen.dart';
@@ -18,8 +20,17 @@ class ScreenDirectoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('All screens / सर्व पाने')),
+      appBar: AppBar(
+        title: Text(l10n.allScreens),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: LanguageSwitcher(),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: const [
@@ -43,52 +54,53 @@ class ScreenDirectoryContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final pages = <_PageEntry>[
       _PageEntry(
-        title: 'New patient / रुग्ण निवडा',
-        subtitle: 'Select an existing child or create a new patient',
+        title: l10n.newPatient,
+        subtitle: l10n.screenNewPatientSubtitle,
         icon: Icons.person_add_alt_1_rounded,
         builder: (_) => const PatientScreen(),
       ),
       _PageEntry(
-        title: 'Age & basic info / माहिती',
-        subtitle: 'Enter name, age, and sex',
+        title: l10n.ageBasicInfo,
+        subtitle: l10n.screenBasicInfoSubtitle,
         icon: Icons.badge_outlined,
         builder: (_) => const BasicInfoScreen(),
       ),
       _PageEntry(
-        title: 'Danger signs / धोक्याची चिन्हे',
-        subtitle: 'One guided Yes / No / Unknown question at a time',
+        title: l10n.dangerSigns,
+        subtitle: l10n.screenDangerSubtitle,
         icon: Icons.checklist_rounded,
         builder: (_) => const GuidedDangerSignsScreen(),
       ),
       _PageEntry(
-        title: 'Vitals / जीवनचिन्हे',
-        subtitle: 'Temperature, respiratory rate, and MUAC',
+        title: l10n.vitals,
+        subtitle: l10n.screenVitalsSubtitle,
         icon: Icons.monitor_heart_outlined,
         builder: (_) => const VitalsScreen(),
       ),
       _PageEntry(
-        title: 'Voice recording / आवाज',
-        subtitle: 'Record a Hindi or Marathi voice note',
+        title: l10n.voiceRecording,
+        subtitle: l10n.screenVoiceSubtitle,
         icon: Icons.mic_rounded,
         builder: (_) => const VoiceRecordingScreen(),
       ),
       _PageEntry(
-        title: 'Human Gate / तपासा',
-        subtitle: 'Review and confirm all collected information',
+        title: l10n.confirmDetails,
+        subtitle: l10n.screenHumanGateSubtitle,
         icon: Icons.verified_user_outlined,
         builder: (_) => const HumanGateScreen(),
       ),
       _PageEntry(
-        title: 'Triage result / निकाल',
-        subtitle: 'Example saved result screen',
+        title: l10n.triageResult,
+        subtitle: l10n.screenResultSubtitle,
         icon: Icons.flag_outlined,
-        builder: (_) => ResultScreen(visit: _demoVisit()),
+        builder: (_) => ResultScreen(visit: _demoVisit(l10n)),
       ),
       _PageEntry(
-        title: 'History / नोंदी',
-        subtitle: 'View locally saved cases',
+        title: l10n.history,
+        subtitle: l10n.screenHistorySubtitle,
         icon: Icons.history_rounded,
         builder: (_) => const HistoryScreen(),
       ),
@@ -97,10 +109,7 @@ class ScreenDirectoryContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionTitle(
-          'All Setu pages',
-          subtitle: 'Open any page directly. For a real assessment, use Start new check-up and follow the guided order.',
-        ),
+        SectionTitle(l10n.allScreens, subtitle: l10n.allScreensSubtitle),
         const SizedBox(height: 18),
         ...pages.map(
           (entry) => Padding(
@@ -133,10 +142,10 @@ class ScreenDirectoryContent extends StatelessWidget {
     );
   }
 
-  static Visit _demoVisit() {
+  static Visit _demoVisit(AppLocalizations l10n) {
     final patient = Patient(
       id: 'screen-preview-patient',
-      name: 'Demo child',
+      name: l10n.demoChild,
       ageMonths: 8,
       sex: Sex.female,
       createdAt: DateTime(2026, 1, 1),
@@ -156,14 +165,13 @@ class ScreenDirectoryContent extends StatelessWidget {
         diarrhoea: Answer.no,
       ),
       vitals: const Vitals(temperature: 37.1, respiratoryRate: 30, muac: 13.2),
-      freeTextSymptoms: 'Demo result for screen review.',
-      result: const TriageResult(
+      freeTextSymptoms: l10n.demoResultForReview,
+      result: TriageResult(
         flag: TriageFlag.green,
-        reason: 'No danger sign was selected in this screen preview.',
-        referralNote:
-            'Routine: continue observation and return if the child worsens.',
+        reason: l10n.demoNoDangerSign,
+        referralNote: l10n.demoRoutineObservation,
         confidence: 0.9,
-        firedRuleIds: ['SCREEN-PREVIEW'],
+        firedRuleIds: const ['SCREEN-PREVIEW'],
       ),
     );
   }

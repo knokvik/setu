@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Presentation-only demo metrics for the screen preview.
 ///
@@ -16,6 +17,7 @@ class DemoTraceabilityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -27,35 +29,35 @@ class DemoTraceabilityCard extends StatelessWidget {
                 const Icon(Icons.insights_rounded, color: AppTheme.teal),
                 const SizedBox(width: 8),
                 Text(
-                  'Demo trace score / ट्रेस स्कोर',
+                  l10n.demoTraceScore,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            const Text(
-              'UI preview metrics only. These values do not change triage.',
+            Text(
+              l10n.demoTraceDescription,
               style: TextStyle(color: Colors.black54),
             ),
             const SizedBox(height: 16),
             _MetricRow(
-              label: 'Traceability',
+              label: l10n.traceability,
               value: _traceScore,
               color: AppTheme.teal,
             ),
             _MetricRow(
-              label: 'Data completeness',
+              label: l10n.dataCompleteness,
               value: _dataCompleteness,
               color: AppTheme.yellow,
             ),
             _MetricRow(
-              label: 'Rule evidence linked',
+              label: l10n.ruleEvidenceLinked,
               value: _evidenceCoverage,
               color: AppTheme.green,
             ),
             _MetricRow(
-              label: 'Offline path ready',
+              label: l10n.offlinePathReady,
               value: _offlinePath,
               color: AppTheme.green,
             ),

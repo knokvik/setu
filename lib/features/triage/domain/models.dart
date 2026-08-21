@@ -9,14 +9,21 @@ enum Sex {
   final String code;
   final String label;
 
-  static Sex fromCode(String? code) => Sex.values.firstWhere((value) => value.code == code, orElse: () => Sex.unknown);
+  static Sex fromCode(String? code) => Sex.values.firstWhere(
+    (value) => value.code == code,
+    orElse: () => Sex.unknown,
+  );
 }
 
 enum Answer { yes, no, unknown }
 
 extension AnswerX on Answer {
   String get code => name;
-  String get label => switch (this) { Answer.yes => 'Yes / होय', Answer.no => 'No / नाही', Answer.unknown => 'Unknown / माहीत नाही' };
+  String get label => switch (this) {
+    Answer.yes => 'Yes / होय',
+    Answer.no => 'No / नाही',
+    Answer.unknown => 'Unknown / माहीत नाही',
+  };
 }
 
 enum TriageFlag { red, yellow, green, needsMoreInfo, outOfScope }
@@ -39,7 +46,13 @@ extension TriageFlagX on TriageFlag {
 }
 
 class Patient {
-  const Patient({required this.id, required this.name, required this.ageMonths, required this.sex, required this.createdAt});
+  const Patient({
+    required this.id,
+    required this.name,
+    required this.ageMonths,
+    required this.sex,
+    required this.createdAt,
+  });
 
   final String id;
   final String name;
@@ -71,7 +84,17 @@ class SymptomChecklist {
   final Answer diarrhoea;
   final Answer fever;
 
-  SymptomChecklist copyWith({Answer? unableToDrink, Answer? vomitsEverything, Answer? convulsions, Answer? convulsingNow, Answer? lethargic, Answer? chestIndrawing, Answer? stridorWhenCalm, Answer? diarrhoea, Answer? fever}) => SymptomChecklist(
+  SymptomChecklist copyWith({
+    Answer? unableToDrink,
+    Answer? vomitsEverything,
+    Answer? convulsions,
+    Answer? convulsingNow,
+    Answer? lethargic,
+    Answer? chestIndrawing,
+    Answer? stridorWhenCalm,
+    Answer? diarrhoea,
+    Answer? fever,
+  }) => SymptomChecklist(
     unableToDrink: unableToDrink ?? this.unableToDrink,
     vomitsEverything: vomitsEverything ?? this.vomitsEverything,
     convulsions: convulsions ?? this.convulsions,
@@ -103,17 +126,29 @@ class Vitals {
   final int? respiratoryRate;
   final double? muac;
 
-  Vitals copyWith({double? temperature, int? respiratoryRate, double? muac}) => Vitals(
-    temperature: temperature ?? this.temperature,
-    respiratoryRate: respiratoryRate ?? this.respiratoryRate,
-    muac: muac ?? this.muac,
-  );
+  Vitals copyWith({double? temperature, int? respiratoryRate, double? muac}) =>
+      Vitals(
+        temperature: temperature ?? this.temperature,
+        respiratoryRate: respiratoryRate ?? this.respiratoryRate,
+        muac: muac ?? this.muac,
+      );
 
-  Map<String, Object?> toJson() => {'temperature': temperature, 'respiratory_rate': respiratoryRate, 'muac_cm': muac};
+  Map<String, Object?> toJson() => {
+    'temperature': temperature,
+    'respiratory_rate': respiratoryRate,
+    'muac_cm': muac,
+  };
 }
 
 class TriageResult {
-  const TriageResult({required this.flag, required this.reason, required this.referralNote, required this.confidence, required this.firedRuleIds, this.blockingQuestions = const []});
+  const TriageResult({
+    required this.flag,
+    required this.reason,
+    required this.referralNote,
+    required this.confidence,
+    required this.firedRuleIds,
+    this.blockingQuestions = const [],
+  });
 
   final TriageFlag flag;
   final String reason;
@@ -132,17 +167,31 @@ class TriageResult {
   };
 
   factory TriageResult.fromJson(Map<String, dynamic> json) => TriageResult(
-    flag: TriageFlag.values.firstWhere((item) => item.code == json['flag'], orElse: () => TriageFlag.yellow),
+    flag: TriageFlag.values.firstWhere(
+      (item) => item.code == json['flag'],
+      orElse: () => TriageFlag.yellow,
+    ),
     reason: json['reason'] as String? ?? '',
     referralNote: json['referral_note'] as String? ?? '',
     confidence: (json['confidence'] as num?)?.toDouble() ?? 0,
-    firedRuleIds: (json['fired_rule_ids'] as List<dynamic>? ?? const []).cast<String>(),
-    blockingQuestions: (json['blocking_questions'] as List<dynamic>? ?? const []).cast<String>(),
+    firedRuleIds: (json['fired_rule_ids'] as List<dynamic>? ?? const [])
+        .cast<String>(),
+    blockingQuestions:
+        (json['blocking_questions'] as List<dynamic>? ?? const [])
+            .cast<String>(),
   );
 }
 
 class Visit {
-  const Visit({required this.id, required this.patient, required this.createdAt, required this.symptoms, required this.vitals, required this.freeTextSymptoms, this.result});
+  const Visit({
+    required this.id,
+    required this.patient,
+    required this.createdAt,
+    required this.symptoms,
+    required this.vitals,
+    required this.freeTextSymptoms,
+    this.result,
+  });
 
   final String id;
   final Patient patient;
@@ -154,7 +203,15 @@ class Visit {
 }
 
 class TriageDraft {
-  const TriageDraft({this.patient, this.symptoms = const SymptomChecklist(), this.vitals = const Vitals(), this.freeTextSymptoms = '', this.audioPath, this.transcript = '', this.result});
+  const TriageDraft({
+    this.patient,
+    this.symptoms = const SymptomChecklist(),
+    this.vitals = const Vitals(),
+    this.freeTextSymptoms = '',
+    this.audioPath,
+    this.transcript = '',
+    this.result,
+  });
 
   final Patient? patient;
   final SymptomChecklist symptoms;
@@ -164,7 +221,15 @@ class TriageDraft {
   final String transcript;
   final TriageResult? result;
 
-  TriageDraft copyWith({Patient? patient, SymptomChecklist? symptoms, Vitals? vitals, String? freeTextSymptoms, String? audioPath, String? transcript, TriageResult? result}) => TriageDraft(
+  TriageDraft copyWith({
+    Patient? patient,
+    SymptomChecklist? symptoms,
+    Vitals? vitals,
+    String? freeTextSymptoms,
+    String? audioPath,
+    String? transcript,
+    TriageResult? result,
+  }) => TriageDraft(
     patient: patient ?? this.patient,
     symptoms: symptoms ?? this.symptoms,
     vitals: vitals ?? this.vitals,
