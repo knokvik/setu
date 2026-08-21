@@ -12,5 +12,9 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Registered by hand rather than through the generated registrant: the ASR
+    // bridge lives in the Runner target, not in a pub package.
+    OnnxAsrPlugin.register(
+      with: engineBridge.pluginRegistry.registrar(forPlugin: "OnnxAsrPlugin")!)
   }
 }

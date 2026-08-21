@@ -30,6 +30,11 @@ flutter_ios_podfile_setup
 target 'Runner' do
   use_frameworks!
 
+  # ONNX Runtime Mobile for the offline IndicConformer engine
+  # (ios/Runner/Asr). Kept on the same minor version as the Android
+  # `onnxruntime-android` dependency so both platforms run the same kernels.
+  pod 'onnxruntime-objc', '~> 1.19.0'
+
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths
