@@ -12,6 +12,7 @@ import '../../../localization/language_switcher.dart';
 import 'human_gate_screen.dart';
 import '../domain/assessment_flow.dart';
 import 'providers.dart';
+import '../../../services/asr_service.dart';
 import '../../../services/model_repository.dart';
 import '../../voice/domain/voice_models.dart';
 
@@ -121,6 +122,55 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
     }
   }
 
+  /// Routes a failed transcription to manual entry.
+  ///
+  /// One toast, then straight to the Human Gate with the form open and empty.
+  /// Deliberately no silent retry: a second attempt on a device that is out of
+  /// memory or missing the pack fails the same way, and the worker is left
+  /// staring at a spinner during a clinical assessment. The recording is kept
+  /// and the reason is recorded on the assessment for traceability.
+  void _fallBackToManualEntry(String reason, {required String toast}) {
+    final session = ref.read(assessmentSessionProvider.notifier);
+    if (mounted) setState(() => _processing = false);
+    session.send(TranscriptionFailed(reason));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(toast),
+          duration: const Duration(seconds: 4),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const HumanGateScreen()));
+  }
+
+  /// What the worker is told. Every branch ends the same way -- type it in --
+  /// because that is the only action available to them; the difference is
+  /// whether it is worth retrying later, and whether someone should look at the
+  /// device.
+  static String _toastForError(AsrErrorCode error) => switch (error) {
+    AsrErrorCode.modelNotReady ||
+    AsrErrorCode.unavailable =>
+      'Voice model is not installed. Please type the details instead.',
+    AsrErrorCode.lowMemory =>
+      'Not enough free memory for voice right now. Please type the details instead.',
+    AsrErrorCode.unsupportedLanguage =>
+      'This language is not in the voice pack. Please type the details instead.',
+    AsrErrorCode.noSpeechDetected =>
+      'Could not hear any speech. Please type the details instead.',
+    AsrErrorCode.tooLong =>
+      'That recording was too long for the voice model. Please type the details instead.',
+    AsrErrorCode.corruptAudio =>
+      'The recording could not be read. Please type the details instead.',
+    AsrErrorCode.timeout =>
+      'Voice is taking too long. Please type the details instead.',
+    AsrErrorCode.inferenceFailed =>
+      'Voice could not be processed. Please type the details instead.',
+  };
+
   Future<void> _processAndContinue() async {
     final session = ref.read(assessmentSessionProvider.notifier);
 
@@ -142,11 +192,23 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
     session.send(RecordingFinished(_recordedPath!));
 
     final transcription = ref.read(formVoiceControllerProvider).state.transcription;
+
+    // Any engine error routes to manual entry with a specific toast. The form
+    // is never blocked and the failure is never retried behind the worker's
+    // back.
+    final error = transcription?.error;
+    if (error != null) {
+      _fallBackToManualEntry(
+        'asr_error:${error.wireName}',
+        toast: _toastForError(error),
+      );
+      return;
+    }
     if (transcription == null || !transcription.isUsable) {
-      if (mounted) setState(() => _processing = false);
-      session.send(const TranscriptionFailed('voice model unavailable; manual entry selected'));
-      Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => const HumanGateScreen()));
+      _fallBackToManualEntry(
+        'asr_low_confidence',
+        toast: 'Voice result was not clear enough. Please type the details instead.',
+      );
       return;
     }
     final transcript = transcription.text;
