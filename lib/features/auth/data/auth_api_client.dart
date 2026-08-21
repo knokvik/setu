@@ -15,7 +15,30 @@ abstract interface class AuthApi {
   Future<AuthSession> refresh(AuthSession session);
 }
 
-class HttpAuthApi implements AuthApi {
+/// Optional capabilities keep the original sync contract testable while
+/// allowing the production HTTP client to grow registration and Google login.
+abstract interface class AuthRegistrationApi {
+  Future<AuthSession> register({
+    required String name,
+    required String email,
+    required String password,
+    String? facilityCode,
+    required String deviceId,
+  });
+}
+
+abstract interface class GoogleAuthApi {
+  Future<AuthSession> loginWithGoogle({
+    required String idToken,
+    required String deviceId,
+  });
+}
+
+abstract interface class AuthLogoutApi {
+  Future<void> logout(AuthSession session);
+}
+
+class HttpAuthApi implements AuthApi, AuthRegistrationApi, GoogleAuthApi, AuthLogoutApi {
   HttpAuthApi({
     required this.baseUri,
     http.Client? httpClient,
@@ -50,9 +73,62 @@ class HttpAuthApi implements AuthApi {
       // before this matters, and an expired token never blocks the app.
       accessTokenExpiresAt: _clock().add(const Duration(minutes: 15)),
       deviceId: deviceId,
-      workerCode: workerCode,
+      workerCode: body['worker_code'] as String? ?? workerCode,
+      email: workerCode.contains('@') ? workerCode.toLowerCase() : body['email'] as String?,
+      workerName: body['worker_name'] as String?,
+      facilityId: body['phc_id'] as String?,
+      facilityName: body['phc_name'] as String?,
     );
   }
+
+  @override
+  Future<AuthSession> register({
+    required String name,
+    required String email,
+    required String password,
+    String? facilityCode,
+    required String deviceId,
+  }) async {
+    final body = await _post('api/v1/auth/register', {
+      'name': name,
+      'email': email,
+      'password': password,
+      if (facilityCode != null && facilityCode.trim().isNotEmpty)
+        'facility_code': facilityCode.trim(),
+      'device_id': deviceId,
+    });
+    return _sessionFromBody(body, deviceId: deviceId, identifier: email);
+  }
+
+  @override
+  Future<AuthSession> loginWithGoogle({
+    required String idToken,
+    required String deviceId,
+  }) async {
+    final body = await _post('api/v1/auth/google', {
+      'id_token': idToken,
+      'device_id': deviceId,
+    });
+    return _sessionFromBody(body, deviceId: deviceId);
+  }
+
+  AuthSession _sessionFromBody(
+    Map<String, dynamic> body, {
+    required String deviceId,
+    String? identifier,
+  }) => AuthSession(
+    workerId: body['worker_id'] as String,
+    role: body['role'] as String,
+    accessToken: body['access_token'] as String,
+    refreshToken: body['refresh_token'] as String,
+    accessTokenExpiresAt: _clock().add(const Duration(minutes: 15)),
+    deviceId: deviceId,
+    workerCode: body['worker_code'] as String?,
+    workerName: body['worker_name'] as String?,
+    email: body['email'] as String? ?? identifier,
+    facilityId: body['phc_id'] as String?,
+    facilityName: body['phc_name'] as String?,
+  );
 
   @override
   Future<AuthSession> refresh(AuthSession session) async {
@@ -67,13 +143,35 @@ class HttpAuthApi implements AuthApi {
     );
   }
 
-  Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> payload) async {
+  @override
+  Future<void> logout(AuthSession session) async {
+    try {
+      await _post(
+        'api/v1/auth/logout',
+        {'device_id': session.deviceId},
+        accessToken: session.accessToken,
+      );
+    } on AuthException catch (error) {
+      // Local logout must always complete. A missing network is not a reason
+      // to keep credentials on the phone.
+      if (error.failure != AuthFailure.unreachable) rethrow;
+    }
+  }
+
+  Future<Map<String, dynamic>> _post(
+    String path,
+    Map<String, dynamic> payload, {
+    String? accessToken,
+  }) async {
     final http.Response response;
     try {
       response = await _http
           .post(
             baseUri.resolve(path),
-            headers: const {'content-type': 'application/json'},
+            headers: {
+              'content-type': 'application/json',
+              if (accessToken != null) 'authorization': 'Bearer $accessToken',
+            },
             body: jsonEncode(payload),
           )
           .timeout(timeout);
@@ -82,19 +180,25 @@ class HttpAuthApi implements AuthApi {
       throw AuthException(AuthFailure.unreachable, error.toString());
     }
 
-    if (response.statusCode == 200) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
       return (jsonDecode(response.body) as Map).cast<String, dynamic>();
     }
 
     final problem = _tryDecode(response.body);
     final title = problem?['title'] as String?;
-    throw AuthException(
-      switch (response.statusCode) {
+    final failure = switch (title) {
+      'NOT_PROVISIONED' => AuthFailure.notProvisioned,
+      'INVALID_EMAIL' || 'WEAK_PASSWORD' || 'FACILITY_REQUIRED' || 'FACILITY_NOT_FOUND' => AuthFailure.invalidInput,
+      'GOOGLE_NOT_CONFIGURED' || 'INVALID_GOOGLE_TOKEN' || 'GOOGLE_EMAIL_UNVERIFIED' => AuthFailure.googleUnavailable,
+      _ => switch (response.statusCode) {
         401 => AuthFailure.invalidCredentials,
         403 => AuthFailure.deviceRevoked,
         429 => AuthFailure.rateLimited,
         _ => AuthFailure.serverError,
       },
+    };
+    throw AuthException(
+      failure,
       problem?['detail'] as String? ?? title ?? 'HTTP ${response.statusCode}',
     );
   }

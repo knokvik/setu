@@ -29,6 +29,13 @@ android {
         versionName = flutter.versionName
     }
 
+    packaging {
+        jniLibs {
+            // ONNX Runtime maps its native library directly out of the APK.
+            useLegacyPackaging = false
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
@@ -36,6 +43,13 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+dependencies {
+    // ONNX Runtime Mobile. `onnxruntime-android` is the maintained mobile
+    // artifact (the old `onnxruntime-mobile` package is retired); it ships the
+    // reduced operator set and arm64-v8a/armeabi-v7a/x86_64 binaries.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.19.2")
 }
 
 kotlin {

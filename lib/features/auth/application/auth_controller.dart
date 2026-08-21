@@ -55,13 +55,17 @@ class AuthController {
     return _emit(session == null ? const AuthSignedOut() : AuthSignedIn(session));
   }
 
-  Future<AuthState> signIn({required String workerCode, required String password}) async {
+  Future<AuthState> signIn({String? workerCode, String? email, required String password}) async {
     final api = apiFactory?.call();
     if (api == null) return _emit(const AuthUnconfigured());
+    final identifier = (email ?? workerCode ?? '').trim();
+    if (identifier.isEmpty || password.isEmpty) {
+      return _emit(const AuthSignedOut(lastFailure: AuthFailure.invalidInput));
+    }
 
     try {
       final session = await api.login(
-        workerCode: workerCode,
+        workerCode: identifier,
         password: password,
         deviceId: deviceId,
       );
@@ -72,7 +76,59 @@ class AuthController {
     }
   }
 
+  Future<AuthState> register({
+    required String name,
+    required String email,
+    required String password,
+    String? facilityCode,
+  }) async {
+    final api = apiFactory?.call();
+    if (api == null) return _emit(const AuthUnconfigured());
+    final registration = api is AuthRegistrationApi ? api : null;
+    if (registration == null) {
+      return _emit(const AuthSignedOut(lastFailure: AuthFailure.serverError));
+    }
+    try {
+      final session = await registration.register(
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password: password,
+        facilityCode: facilityCode,
+        deviceId: deviceId,
+      );
+      await tokenStore.write(session);
+      return _emit(AuthSignedIn(session));
+    } on AuthException catch (error) {
+      return _emit(AuthSignedOut(lastFailure: error.failure));
+    }
+  }
+
+  Future<AuthState> signInWithGoogle({required String idToken}) async {
+    final api = apiFactory?.call();
+    if (api == null) return _emit(const AuthUnconfigured());
+    final google = api is GoogleAuthApi ? api : null;
+    if (google == null || idToken.trim().isEmpty) {
+      return _emit(const AuthSignedOut(lastFailure: AuthFailure.googleUnavailable));
+    }
+    try {
+      final session = await google.loginWithGoogle(idToken: idToken, deviceId: deviceId);
+      await tokenStore.write(session);
+      return _emit(AuthSignedIn(session));
+    } on AuthException catch (error) {
+      return _emit(AuthSignedOut(lastFailure: error.failure));
+    }
+  }
+
   Future<void> signOut() async {
+    final current = _state;
+    final api = apiFactory?.call();
+    if (current is AuthSignedIn && api is AuthLogoutApi) {
+      try {
+        await api.logout(current.session);
+      } on AuthException {
+        // The local clear below is the security boundary.
+      }
+    }
     await tokenStore.clear();
     _emit(apiFactory == null ? const AuthUnconfigured() : const AuthSignedOut());
   }

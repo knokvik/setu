@@ -10,6 +10,9 @@ class AuthSession {
     required this.deviceId,
     this.workerCode,
     this.workerName,
+    this.email,
+    this.facilityId,
+    this.facilityName,
   });
 
   final String workerId;
@@ -20,6 +23,9 @@ class AuthSession {
   final String deviceId;
   final String? workerCode;
   final String? workerName;
+  final String? email;
+  final String? facilityId;
+  final String? facilityName;
 
   /// A minute of slack so a token does not expire mid-request.
   bool isAccessTokenUsable(DateTime now) =>
@@ -34,6 +40,9 @@ class AuthSession {
     deviceId: deviceId,
     workerCode: workerCode,
     workerName: workerName,
+    email: email,
+    facilityId: facilityId,
+    facilityName: facilityName,
   );
 
   Map<String, dynamic> toJson() => {
@@ -45,6 +54,9 @@ class AuthSession {
     'device_id': deviceId,
     'worker_code': workerCode,
     'worker_name': workerName,
+    'email': email,
+    'facility_id': facilityId,
+    'facility_name': facilityName,
   };
 
   factory AuthSession.fromJson(Map<String, dynamic> json) => AuthSession(
@@ -56,11 +68,23 @@ class AuthSession {
     deviceId: json['device_id'] as String,
     workerCode: json['worker_code'] as String?,
     workerName: json['worker_name'] as String?,
+    email: json['email'] as String?,
+    facilityId: json['facility_id'] as String?,
+    facilityName: json['facility_name'] as String?,
   );
 }
 
 /// Why a login or refresh failed, in terms the UI can phrase plainly.
-enum AuthFailure { invalidCredentials, rateLimited, deviceRevoked, unreachable, serverError }
+enum AuthFailure {
+  invalidCredentials,
+  rateLimited,
+  deviceRevoked,
+  notProvisioned,
+  invalidInput,
+  googleUnavailable,
+  unreachable,
+  serverError,
+}
 
 class AuthException implements Exception {
   const AuthException(this.failure, [this.detail]);

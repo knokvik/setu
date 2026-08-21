@@ -1,28 +1,38 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/application/auth_controller.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../auth/presentation/sign_in_screen.dart';
 import 'home_screen.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(milliseconds: 700), () {
-      if (mounted)
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const HomeScreen()),
-        );
-    });
+    _restoreSession();
+  }
+
+  Future<void> _restoreSession() async {
+    final state = await ref.read(authControllerProvider).restore();
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    if (!mounted) return;
+    // An unconfigured server is intentional for offline demos and field use:
+    // local triage remains available. Once a server is configured, a missing
+    // session goes to auth before any sync identity is used.
+    final destination = state is AuthSignedOut ? const SignInScreen() : const HomeScreen();
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => destination));
   }
 
   @override

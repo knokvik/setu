@@ -5,6 +5,7 @@ import '../../../localization/locale_provider.dart';
 import '../../triage/presentation/providers.dart';
 import '../data/auth_api_client.dart';
 import '../data/auth_session.dart';
+import '../data/google_sign_in_gateway.dart';
 import '../data/token_store.dart';
 import 'auth_controller.dart';
 
@@ -21,8 +22,11 @@ class ServerConfig {
 
   static ServerConfig fromPreferences(SharedPreferences preferences) {
     final raw = preferences.getString(preferenceKey);
-    if (raw == null || raw.trim().isEmpty) return const ServerConfig(null);
-    return ServerConfig(Uri.tryParse(raw.trim()));
+    final configured = raw == null || raw.trim().isEmpty
+        ? const String.fromEnvironment('SETU_API_BASE_URL')
+        : raw.trim();
+    if (configured.trim().isEmpty) return const ServerConfig(null);
+    return ServerConfig(Uri.tryParse(configured.trim()));
   }
 }
 
@@ -47,6 +51,8 @@ class ServerConfigController extends Notifier<ServerConfig> {
 }
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => const SecureTokenStore());
+
+final googleSignInGatewayProvider = Provider<GoogleSignInGateway>((ref) => GoogleSignInGateway());
 
 final authApiProvider = Provider<AuthApi?>((ref) {
   final config = ref.watch(serverConfigProvider);

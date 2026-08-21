@@ -54,6 +54,9 @@ class SettingsScreen extends ConsumerWidget {
                 const Divider(height: 20),
                 _InfoLine(label: 'Worker', value: identity.workerName),
                 _InfoLine(label: 'Worker code', value: identity.workerCode),
+                if (session?.email != null) _InfoLine(label: 'Email', value: session!.email!),
+                if (session?.role != null) _InfoLine(label: 'Role', value: session!.role),
+                if (session?.facilityName != null) _InfoLine(label: 'Facility', value: session!.facilityName!),
                 _InfoLine(label: 'Device ID', value: identity.deviceId),
                 const SizedBox(height: 8),
                 ListTile(
@@ -69,6 +72,22 @@ class SettingsScreen extends ConsumerWidget {
                     MaterialPageRoute(builder: (_) => const SignInScreen()),
                   ),
                 ),
+                if (session != null)
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        await ref.read(authControllerProvider).signOut();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Signed out. Local triage remains available offline.')),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.logout_rounded),
+                      label: const Text('Sign out'),
+                    ),
+                  ),
               ],
             ),
           ),
