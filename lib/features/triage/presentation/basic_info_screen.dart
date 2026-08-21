@@ -1,3 +1,4 @@
+import 'package:core_triage/core_triage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,8 +6,9 @@ import '../../../core/widgets/app_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../localization/language_switcher.dart';
 import '../../../localization/localization_extensions.dart';
-import '../domain/models.dart';
+import '../domain/assessment_flow.dart';
 import 'guided_danger_signs_screen.dart';
+import 'out_of_scope_screen.dart';
 import 'patient_screen.dart';
 import 'providers.dart';
 
@@ -21,30 +23,45 @@ class _BasicInfoScreenState extends ConsumerState<BasicInfoScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _ageController = TextEditingController();
-  Sex _sex = Sex.unknown;
+  final _villageController = TextEditingController();
+  PatientSex _sex = PatientSex.unknown;
+  bool _saving = false;
 
   @override
   void dispose() {
     _nameController.dispose();
     _ageController.dispose();
+    _villageController.dispose();
     super.dispose();
   }
 
   Future<void> _continue() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _saving = true);
+
+    final store = ref.read(clinicalStoreProvider);
     final patient = createPatient(
       PatientFormData(
         name: _nameController.text.trim(),
         ageMonths: int.parse(_ageController.text),
         sex: _sex,
+        village: _villageController.text.trim().isEmpty ? null : _villageController.text.trim(),
+      ),
+      localCode: await store.patients.nextLocalCode(),
+    );
+    await store.patients.save(patient);
+
+    final state = await ref.read(assessmentSessionProvider.notifier).selectPatient(patient);
+    if (!mounted) return;
+
+    setState(() => _saving = false);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => state is OutOfScope
+            ? OutOfScopeScreen(reason: state.reason, patient: state.patient)
+            : const GuidedDangerSignsScreen(),
       ),
     );
-    await ref.read(triageRepositoryProvider).savePatient(patient);
-    ref.read(draftProvider.notifier).setPatient(patient);
-    if (mounted)
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const GuidedDangerSignsScreen()),
-      );
   }
 
   @override
@@ -54,10 +71,7 @@ class _BasicInfoScreenState extends ConsumerState<BasicInfoScreen> {
       appBar: AppBar(
         title: Text(l10n.ageBasicInfo),
         actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: LanguageSwitcher(),
-          ),
+          Padding(padding: EdgeInsets.only(right: 12), child: LanguageSwitcher()),
         ],
       ),
       body: Form(
@@ -73,8 +87,7 @@ class _BasicInfoScreenState extends ConsumerState<BasicInfoScreen> {
               controller: _nameController,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(labelText: l10n.childName),
-              validator: (value) =>
-                  value == null || value.trim().isEmpty ? l10n.enterName : null,
+              // A name is not required to triage a child (§7.4).
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -87,26 +100,29 @@ class _BasicInfoScreenState extends ConsumerState<BasicInfoScreen> {
               validator: (value) {
                 final age = int.tryParse(value ?? '');
                 if (age == null) return l10n.enterAge;
-                if (age < 2 || age > 59) return l10n.ageRange;
+                // Out-of-scope ages are allowed here and routed by SI-6 on the
+                // next screen, so the record still exists for the PHC.
+                if (age < 0 || age > 216) return l10n.ageRange;
                 return null;
               },
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<Sex>(
+            TextFormField(
+              controller: _villageController,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: l10n.village),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<PatientSex>(
               initialValue: _sex,
               decoration: InputDecoration(labelText: l10n.sex),
-              items: Sex.values
-                  .map(
-                    (sex) => DropdownMenuItem(
-                      value: sex,
-                      child: Text(l10n.sexLabel(sex)),
-                    ),
-                  )
+              items: PatientSex.values
+                  .map((sex) => DropdownMenuItem(value: sex, child: Text(l10n.patientSexLabel(sex))))
                   .toList(),
-              onChanged: (value) => setState(() => _sex = value ?? Sex.unknown),
+              onChanged: (value) => setState(() => _sex = value ?? PatientSex.unknown),
             ),
             const SizedBox(height: 28),
-            PrimaryAction(label: l10n.next, onPressed: _continue),
+            PrimaryAction(label: l10n.next, onPressed: _saving ? null : _continue),
             const SizedBox(height: 12),
             const DisclaimerBanner(),
           ],

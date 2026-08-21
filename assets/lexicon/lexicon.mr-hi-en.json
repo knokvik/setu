@@ -1,0 +1,425 @@
+{
+  "lexicon_version": "1.0.0",
+  "note": "Covers every §7.1 symptom plus vomiting, diarrhoea, blood_in_stool, convulsions, unable_to_drink and lethargy (§9.3). Observation-only fields are deliberately absent: they require the worker to look at the child. TODO(clinical): native-speaker review of all phrase lists (phases.md 4.7).",
+  "concepts": [
+    {
+      "concept": "fever",
+      "field_path": "symptoms.fever",
+      "duration_field_path": "symptoms.fever_duration_days",
+      "type": "BOOLEAN_WITH_DURATION",
+      "phrases": {
+        "mr": [
+          "ताप",
+          "ताप आहे",
+          "अंग गरम",
+          "अंग गरम आहे",
+          "कणकण",
+          "तापाने",
+          "ताप येतो"
+        ],
+        "hi": [
+          "बुखार",
+          "बुख़ार",
+          "ज्वर",
+          "बदन गरम",
+          "शरीर गरम",
+          "तेज बुखार",
+          "बुखार है"
+        ],
+        "en": [
+          "fever",
+          "temperature",
+          "hot body",
+          "running a temperature",
+          "feverish",
+          "high fever"
+        ]
+      }
+    },
+    {
+      "concept": "cough",
+      "field_path": "symptoms.cough",
+      "duration_field_path": "symptoms.cough_duration_days",
+      "type": "BOOLEAN_WITH_DURATION",
+      "phrases": {
+        "mr": [
+          "खोकला",
+          "खोकला आहे",
+          "खोकतो",
+          "खोकते",
+          "ठसका"
+        ],
+        "hi": [
+          "खांसी",
+          "खाँसी",
+          "खांसी है",
+          "खांस रहा",
+          "खांस रही"
+        ],
+        "en": [
+          "cough",
+          "coughing",
+          "coughs",
+          "dry cough",
+          "wet cough"
+        ]
+      }
+    },
+    {
+      "concept": "fast_breathing",
+      "field_path": "symptoms.difficulty_breathing",
+      "type": "BOOLEAN",
+      "note_key": "note.fast_breathing_must_be_counted",
+      "phrases": {
+        "mr": [
+          "श्वास वेगाने",
+          "जलद श्वास",
+          "धाप लागते",
+          "दम लागतो",
+          "श्वास घेण्यास त्रास",
+          "धाप"
+        ],
+        "hi": [
+          "तेज़ साँस",
+          "तेज सांस",
+          "तेज़ सांस",
+          "तेज साँस",
+          "साँस तेज़ चल रही",
+          "सांस तेज चल रही",
+          "साँस तेज चल रही",
+          "सांस तेज़ चल रही",
+          "साँस फूल रही",
+          "सांस फूल रही",
+          "सांस लेने में तकलीफ",
+          "साँस लेने में तकलीफ",
+          "सांस लेने में तकलीफ़",
+          "साँस लेने में तकलीफ़",
+          "दम फूल रहा"
+        ],
+        "en": [
+          "fast breathing",
+          "breathing fast",
+          "breathless",
+          "panting",
+          "difficulty breathing",
+          "trouble breathing",
+          "short of breath"
+        ]
+      }
+    },
+    {
+      "concept": "diarrhoea",
+      "field_path": "symptoms.diarrhoea",
+      "duration_field_path": "symptoms.diarrhoea_duration_days",
+      "type": "BOOLEAN_WITH_DURATION",
+      "phrases": {
+        "mr": [
+          "जुलाब",
+          "जुलाब होत आहेत",
+          "पातळ शौच",
+          "संडास पातळ",
+          "हगवण"
+        ],
+        "hi": [
+          "दस्त",
+          "दस्त लग गए",
+          "पतला पाखाना",
+          "लूज मोशन",
+          "पेट खराब"
+        ],
+        "en": [
+          "diarrhoea",
+          "diarrhea",
+          "loose motion",
+          "loose motions",
+          "loose stools",
+          "watery stools"
+        ]
+      }
+    },
+    {
+      "concept": "blood_in_stool",
+      "field_path": "symptoms.blood_in_stool",
+      "type": "BOOLEAN",
+      "phrases": {
+        "mr": [
+          "शौचात रक्त",
+          "संडासमध्ये रक्त",
+          "रक्त पडते"
+        ],
+        "hi": [
+          "मल में खून",
+          "पाखाने में खून",
+          "खून आ रहा"
+        ],
+        "en": [
+          "blood in stool",
+          "bloody stool",
+          "blood in the motion",
+          "bloody diarrhoea"
+        ]
+      }
+    },
+    {
+      "concept": "vomiting",
+      "field_path": "symptoms.vomiting",
+      "type": "BOOLEAN",
+      "phrases": {
+        "mr": [
+          "उलटी",
+          "उलट्या",
+          "ओकारी",
+          "उलटी होते"
+        ],
+        "hi": [
+          "उल्टी",
+          "उलटी",
+          "कै",
+          "उल्टी हो रही"
+        ],
+        "en": [
+          "vomiting",
+          "vomits",
+          "throwing up",
+          "threw up"
+        ]
+      }
+    },
+    {
+      "concept": "vomits_everything",
+      "field_path": "danger_signs.vomits_everything",
+      "type": "BOOLEAN",
+      "phrases": {
+        "mr": [
+          "सगळं उलटून पडतं",
+          "सर्व उलटी होते",
+          "काहीही टिकत नाही"
+        ],
+        "hi": [
+          "सब कुछ उल्टी",
+          "जो भी देते उल्टी",
+          "कुछ नहीं टिकता"
+        ],
+        "en": [
+          "vomits everything",
+          "vomiting everything",
+          "cannot keep anything down"
+        ]
+      }
+    },
+    {
+      "concept": "convulsions",
+      "field_path": "danger_signs.convulsions_this_illness",
+      "type": "BOOLEAN",
+      "phrases": {
+        "mr": [
+          "आकडी",
+          "झटके",
+          "फीट",
+          "आकडी आली"
+        ],
+        "hi": [
+          "दौरा",
+          "दौरे",
+          "झटके",
+          "मिर्गी जैसा",
+          "ऐंठन"
+        ],
+        "en": [
+          "convulsion",
+          "convulsions",
+          "fit",
+          "fits",
+          "seizure",
+          "seizures"
+        ]
+      }
+    },
+    {
+      "concept": "unable_to_drink",
+      "field_path": "danger_signs.unable_to_drink_or_breastfeed",
+      "type": "BOOLEAN",
+      "phrases": {
+        "mr": [
+          "पीत नाही",
+          "दूध पीत नाही",
+          "स्तनपान करत नाही",
+          "काही पीत नाही"
+        ],
+        "hi": [
+          "पी नहीं रहा",
+          "दूध नहीं पी रहा",
+          "स्तनपान नहीं",
+          "कुछ नहीं पी रहा"
+        ],
+        "en": [
+          "not drinking",
+          "unable to drink",
+          "refusing to feed",
+          "not breastfeeding",
+          "cannot drink",
+          "won't feed"
+        ]
+      }
+    },
+    {
+      "concept": "lethargy",
+      "field_path": "danger_signs.lethargic_or_unconscious",
+      "type": "BOOLEAN",
+      "phrases": {
+        "mr": [
+          "सुस्त",
+          "खूप सुस्त",
+          "बेशुद्ध",
+          "उठत नाही",
+          "गळून गेलं"
+        ],
+        "hi": [
+          "सुस्त",
+          "बहुत सुस्त",
+          "बेहोश",
+          "उठ नहीं रहा",
+          "निढाल"
+        ],
+        "en": [
+          "lethargic",
+          "very sleepy",
+          "unconscious",
+          "not waking",
+          "drowsy",
+          "listless"
+        ]
+      }
+    }
+  ],
+  "negations": {
+    "mr": [
+      "नाही",
+      "नाहीये",
+      "नको",
+      "नव्हती",
+      "नव्हता",
+      "नाहीत"
+    ],
+    "hi": [
+      "नहीं",
+      "नही",
+      "ना",
+      "नहि"
+    ],
+    "en": [
+      "no",
+      "not",
+      "without",
+      "denies",
+      "never",
+      "none",
+      "nothing"
+    ]
+  },
+  "duration_units": {
+    "hours": {
+      "mr": [
+        "तास",
+        "तासांपासून"
+      ],
+      "hi": [
+        "घंटे",
+        "घंटा",
+        "घंटों"
+      ],
+      "en": [
+        "hour",
+        "hours"
+      ]
+    },
+    "days": {
+      "mr": [
+        "दिवस",
+        "दिवसांपासून",
+        "दिवसापासून"
+      ],
+      "hi": [
+        "दिन",
+        "दिनों"
+      ],
+      "en": [
+        "day",
+        "days"
+      ]
+    },
+    "weeks": {
+      "mr": [
+        "आठवडा",
+        "आठवडे",
+        "आठवड्यांपासून"
+      ],
+      "hi": [
+        "हफ्ता",
+        "हफ्ते",
+        "सप्ताह"
+      ],
+      "en": [
+        "week",
+        "weeks"
+      ]
+    },
+    "months": {
+      "mr": [
+        "महिना",
+        "महिने"
+      ],
+      "hi": [
+        "महीना",
+        "महीने"
+      ],
+      "en": [
+        "month",
+        "months"
+      ]
+    }
+  },
+  "number_words": {
+    "mr": {
+      "एक": 1,
+      "दोन": 2,
+      "तीन": 3,
+      "चार": 4,
+      "पाच": 5,
+      "सहा": 6,
+      "सात": 7,
+      "आठ": 8,
+      "नऊ": 9,
+      "दहा": 10,
+      "पंधरा": 15
+    },
+    "hi": {
+      "एक": 1,
+      "दो": 2,
+      "तीन": 3,
+      "चार": 4,
+      "पांच": 5,
+      "पाँच": 5,
+      "छह": 6,
+      "छे": 6,
+      "सात": 7,
+      "आठ": 8,
+      "नौ": 9,
+      "दस": 10,
+      "पंद्रह": 15
+    },
+    "en": {
+      "one": 1,
+      "two": 2,
+      "three": 3,
+      "four": 4,
+      "five": 5,
+      "six": 6,
+      "seven": 7,
+      "eight": 8,
+      "nine": 9,
+      "ten": 10,
+      "fifteen": 15
+    }
+  }
+}

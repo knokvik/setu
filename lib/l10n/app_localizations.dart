@@ -607,6 +607,349 @@ class AppLocalizations {
     'क्लिनिकल निर्णय-सहायता और ट्रायेज साधन। यह निदान नहीं है। डॉक्टर या आपातकालीन देखभाल का विकल्प नहीं है।',
     'क्लिनिकल निर्णय-सहाय्य आणि ट्रायेज साधन. हे निदान नाही. डॉक्टर किंवा आपत्कालीन सेवांचा पर्याय नाही.',
   );
+
+  // Assessment questions derived from the ruleset's RED-rule inputs.
+  // Written as observable checks per §10.5.
+  // TODO(clinical): native-speaker review of hi/mr wording (phases.md 8.1).
+  String get qCough => _text(
+    'Does the child have a cough or difficulty breathing?',
+    'क्या बच्चे को खांसी या सांस लेने में तकलीफ है?',
+    'मुलाला खोकला किंवा श्वास घेण्यास त्रास आहे का?',
+  );
+  String get qFever => _text(
+    'Does the child have fever, or has the body felt hot?',
+    'क्या बच्चे को बुखार है, या शरीर गर्म लगा है?',
+    'मुलाला ताप आहे का, किंवा शरीर गरम लागले आहे का?',
+  );
+  String get qGrunting => _text(
+    'When the child breathes OUT, do you hear a short grunting sound?',
+    'जब बच्चा सांस छोड़ता है, क्या छोटी कराहने जैसी आवाज सुनाई देती है?',
+    'मूल श्वास सोडताना लहान कण्हल्यासारखा आवाज ऐकू येतो का?',
+  );
+  String get qNasalFlaring => _text(
+    'When the child breathes IN, do the sides of the nose widen?',
+    'जब बच्चा सांस लेता है, क्या नाक के किनारे फैलते हैं?',
+    'मूल श्वास घेताना नाकाच्या बाजू पसरतात का?',
+  );
+  String get qSevereDistress => _text(
+    'Is the child struggling so hard to breathe that they cannot feed or speak?',
+    'क्या बच्चे को सांस लेने में इतनी तकलीफ है कि वह पी या बोल नहीं पा रहा?',
+    'मुलाला श्वास घेण्यास इतका त्रास आहे की ते पिऊ किंवा बोलू शकत नाही का?',
+  );
+  String get qObservedLethargic => _text(
+    'Is the child unusually sleepy, or hard to wake even when you call?',
+    'क्या बच्चा असामान्य रूप से सुस्त है, या बुलाने पर भी नहीं जागता?',
+    'मूल नेहमीपेक्षा जास्त सुस्त आहे का, किंवा हाक मारूनही उठत नाही का?',
+  );
+  String get qSunkenEyes => _text(
+    'Do the child’s eyes look sunken compared with usual?',
+    'क्या बच्चे की आंखें सामान्य से अधिक धंसी दिख रही हैं?',
+    'मुलाचे डोळे नेहमीपेक्षा जास्त खोल गेलेले दिसतात का?',
+  );
+  String get qStiffNeck => _text(
+    'When you gently bend the neck forward, is it stiff or does the child resist?',
+    'गर्दन को धीरे से आगे झुकाने पर क्या वह अकड़ी है या बच्चा विरोध करता है?',
+    'मान हळूवार पुढे वाकवताना ती ताठ आहे का किंवा मूल विरोध करते का?',
+  );
+  String get qOedema => _text(
+    'Press the top of BOTH feet for 3 seconds. Does a dent stay in the skin?',
+    'दोनों पैरों के ऊपरी हिस्से को 3 सेकंड दबाएं। क्या त्वचा पर गड्ढा रह जाता है?',
+    'दोन्ही पायांच्या वरच्या भागावर ३ सेकंद दाबा. त्वचेवर खड्डा राहतो का?',
+  );
+  String get qWasting => _text(
+    'Are the ribs and shoulder bones clearly visible, with very little muscle?',
+    'क्या पसलियां और कंधे की हड्डियां साफ दिखती हैं, मांस बहुत कम है?',
+    'बरगड्या आणि खांद्याची हाडे स्पष्ट दिसतात का, स्नायू खूप कमी आहेत का?',
+  );
+  String get qSkinPinch => _text(
+    'Pinch the skin of the abdomen and release. How fast does it go back?',
+    'पेट की त्वचा को चुटकी में लेकर छोड़ें। वह कितनी जल्दी वापस आती है?',
+    'पोटाची त्वचा चिमटीत घेऊन सोडा. ती किती लवकर पूर्ववत होते?',
+  );
+  String get skinPinchNormal => _text(
+    'Goes back immediately',
+    'तुरंत वापस आती है',
+    'लगेच पूर्ववत होते',
+  );
+  String get skinPinchSlow => _text(
+    'Goes back slowly (under 2 seconds)',
+    'धीरे वापस आती है (2 सेकंड से कम)',
+    'हळू पूर्ववत होते (२ सेकंदांपेक्षा कमी)',
+  );
+  String get skinPinchVerySlow => _text(
+    'Goes back very slowly (over 2 seconds)',
+    'बहुत धीरे वापस आती है (2 सेकंड से अधिक)',
+    'खूप हळू पूर्ववत होते (२ सेकंदांपेक्षा जास्त)',
+  );
+  String get qDrinking => _text(
+    'Offer the child water. How does the child drink?',
+    'बच्चे को पानी दें। बच्चा कैसे पीता है?',
+    'मुलाला पाणी द्या. मूल कसे पिते?',
+  );
+  String get drinkingNormal => _text(
+    'Drinks normally',
+    'सामान्य रूप से पीता है',
+    'सामान्यपणे पिते',
+  );
+  String get drinkingEager => _text(
+    'Drinks eagerly, seems very thirsty',
+    'बहुत प्यासा लगता है, उत्सुकता से पीता है',
+    'खूप तहानलेले दिसते, उत्सुकतेने पिते',
+  );
+  String get drinkingPoor => _text(
+    'Drinks poorly or is unable to drink',
+    'ठीक से नहीं पीता या पी नहीं पाता',
+    'नीट पीत नाही किंवा पिऊ शकत नाही',
+  );
+  String get qTemperature => _text(
+    'Measure the temperature (°C, axillary)',
+    'तापमान मापें (°C, बगल से)',
+    'तापमान मोजा (°C, काखेतून)',
+  );
+  String get qRespiratoryRate => _text(
+    'Count the breaths for a full 60 seconds',
+    'पूरे 60 सेकंड तक सांसें गिनें',
+    'पूर्ण ६० सेकंद श्वास मोजा',
+  );
+  String get qMuac => _text(
+    'Measure mid-upper arm circumference (mm)',
+    'बांह की मध्य परिधि मापें (mm)',
+    'दंडाचा मध्य घेर मोजा (mm)',
+  );
+  String get cannotCheck => _text(
+    'Cannot check',
+    'जाँच नहीं कर सकते',
+    'तपासू शकत नाही',
+  );
+  String get cannotCheckHint => _text(
+    'Marking this raises the risk level to at least YELLOW and tells the doctor it was not measured.',
+    'ऐसा करने पर जोखिम कम से कम पीला हो जाएगा और डॉक्टर को पता चलेगा कि यह मापा नहीं गया।',
+    'असे केल्यास धोका किमान पिवळा होईल आणि डॉक्टरांना कळेल की हे मोजले नाही.',
+  );
+  String questionProgress(int current, int total) => _text(
+    'Question \$current of \$total',
+    'प्रश्न \$current / \$total',
+    'प्रश्न \$current / \$total',
+  );
+
+  String get outOfScopeBody => _text(
+    'This tool covers children from 2 months up to 5 years. For this child, contact the PHC for advice.',
+    'यह उपकरण 2 माह से 5 वर्ष तक के बच्चों के लिए है। इस बच्चे के लिए PHC से सलाह लें।',
+    'हे साधन २ महिने ते ५ वर्षे वयाच्या मुलांसाठी आहे. या मुलासाठी PHC चा सल्ला घ्या.',
+  );
+  String get whyThisBand => _text(
+    'Why this result',
+    'यह परिणाम क्यों',
+    'हा निकाल का',
+  );
+  String get whatToDoNext => _text(
+    'What to do next',
+    'आगे क्या करें',
+    'पुढे काय करावे',
+  );
+  String get notCheckedLabel => _text(
+    'Not checked',
+    'जाँच नहीं',
+    'तपासले नाही',
+  );
+  String get escalateTitle => _text(
+    'I am worried about this child',
+    'मुझे इस बच्चे की चिंता है',
+    'मला या मुलाची काळजी वाटते',
+  );
+  String get escalateHint => _text(
+    'This raises the result to RED. It can never be lowered.',
+    'इससे परिणाम लाल हो जाएगा। इसे कभी घटाया नहीं जा सकता।',
+    'यामुळे निकाल लाल होईल. तो कधीही कमी करता येणार नाही.',
+  );
+  String get escalateAction => _text(
+    'Raise to RED',
+    'लाल करें',
+    'लाल करा',
+  );
+  String get escalateNoteLabel => _text(
+    'What worries you? (optional)',
+    'क्या चिंता है? (वैकल्पिक)',
+    'काय काळजी वाटते? (ऐच्छिक)',
+  );
+  String pendingToSync(int count) => _text(
+    '\$count pending',
+    '\$count लंबित',
+    '\$count प्रलंबित',
+  );
+  String get answerRecorded => _text(
+    'Answer recorded',
+    'उत्तर दर्ज',
+    'उत्तर नोंदवले',
+  );
+  String get enterValue => _text(
+    'Enter the value',
+    'मान दर्ज करें',
+    'मूल्य नोंदवा',
+  );
+  String get valueOutOfRange => _text(
+    'That value looks out of range — please check',
+    'यह मान सीमा से बाहर लगता है — कृपया जाँचें',
+    'हे मूल्य मर्यादेबाहेर वाटते — कृपया तपासा',
+  );
+  String get finishAndSave => _text(
+    'Finish and save',
+    'पूरा करें और सहेजें',
+    'पूर्ण करा आणि जतन करा',
+  );
+  String get assessmentSavedOffline => _text(
+    'Saved on this phone. It will sync when there is a network.',
+    'इस फोन में सहेजा गया। नेटवर्क आने पर सिंक होगा।',
+    'या फोनमध्ये जतन केले. नेटवर्क आल्यावर सिंक होईल.',
+  );
+  String get tryAgain => _text('Count again', 'फिर से गिनें', 'पुन्हा मोजा');
+
+  String get syncAllSynced => _text(
+    'All synced',
+    'सब सिंक हो गया',
+    'सर्व सिंक झाले',
+  );
+  String syncRunning(int done, int total) => _text(
+    'Syncing \$done of \$total…',
+    '\$done/\$total सिंक हो रहा…',
+    '\$done/\$total सिंक होत आहे…',
+  );
+  String syncNeedsAttention(int count) => _text(
+    '\$count need attention',
+    '\$count पर ध्यान दें',
+    '\$count कडे लक्ष द्या',
+  );
+  String get syncRetryNow => _text(
+    'Retry now',
+    'अभी पुनः प्रयास करें',
+    'आत्ता पुन्हा प्रयत्न करा',
+  );
+  String get syncStatusTitle => _text(
+    'Sync status',
+    'सिंक स्थिति',
+    'सिंक स्थिती',
+  );
+  String get syncQueueEmpty => _text(
+    'Nothing waiting to sync.',
+    'सिंक के लिए कुछ नहीं।',
+    'सिंक करण्यासाठी काही नाही.',
+  );
+  String get syncItemPending => _text(
+    'Waiting for network',
+    'नेटवर्क का इंतजार',
+    'नेटवर्कची वाट',
+  );
+  String get syncItemInFlight => _text(
+    'Sending…',
+    'भेजा जा रहा…',
+    'पाठवत आहे…',
+  );
+  String get syncItemSent => _text(
+    'Sent',
+    'भेज दिया',
+    'पाठवले',
+  );
+  String get syncItemFailed => _text(
+    'Could not send — needs attention',
+    'भेज नहीं सका — ध्यान दें',
+    'पाठवता आले नाही — लक्ष द्या',
+  );
+  String syncAttempts(int count) => _text(
+    '\$count attempts',
+    '\$count प्रयास',
+    '\$count प्रयत्न',
+  );
+  String get village => _text(
+    'Village',
+    'गाँव',
+    'गाव',
+  );
+
+  String get signInTitle => _text(
+    'Connect to PHC',
+    'PHC से जुड़ें',
+    'PHC शी जोडा',
+  );
+  String get signInSubtitle => _text(
+    'Only needed to send saved cases to the doctor. Assessments work without it.',
+    'सहेजे गए केस डॉक्टर को भेजने के लिए ही जरूरी। जांच इसके बिना भी चलती है।',
+    'जतन केलेली प्रकरणे डॉक्टरांना पाठवण्यासाठीच आवश्यक. तपासणी याशिवायही चालते.',
+  );
+  String get serverUrl => _text(
+    'PHC server address',
+    'PHC सर्वर पता',
+    'PHC सर्व्हर पत्ता',
+  );
+  String get workerCode => _text(
+    'Worker code',
+    'कार्यकर्ता कोड',
+    'कार्यकर्ता कोड',
+  );
+  String get password => _text(
+    'Password',
+    'पासवर्ड',
+    'पासवर्ड',
+  );
+  String get signInAction => _text(
+    'Sign in',
+    'साइन इन',
+    'साइन इन',
+  );
+  String get signOutAction => _text(
+    'Sign out',
+    'साइन आउट',
+    'साइन आउट',
+  );
+  String signedInAs(String name) => _text(
+    'Signed in as \$name',
+    '\$name के रूप में साइन इन',
+    '\$name म्हणून साइन इन',
+  );
+  String get signInInvalid => _text(
+    'Worker code or password is incorrect.',
+    'कार्यकर्ता कोड या पासवर्ड गलत है।',
+    'कार्यकर्ता कोड किंवा पासवर्ड चुकीचा आहे.',
+  );
+  String get signInRateLimited => _text(
+    'Too many attempts. Try again in 15 minutes.',
+    'बहुत ज्यादा प्रयास। 15 मिनट बाद कोशिश करें।',
+    'खूप जास्त प्रयत्न. १५ मिनिटांनी प्रयत्न करा.',
+  );
+  String get signInRevoked => _text(
+    'This device has been blocked. Contact your supervisor.',
+    'यह डिवाइस ब्लॉक है। सुपरवाइजर से संपर्क करें।',
+    'हे डिव्हाइस अवरोधित आहे. पर्यवेक्षकाशी संपर्क साधा.',
+  );
+  String get signInUnreachable => _text(
+    'Could not reach the server. Cases stay saved on this phone.',
+    'सर्वर तक नहीं पहुंच सके। केस इस फोन में सुरक्षित हैं।',
+    'सर्व्हरपर्यंत पोहोचता आले नाही. प्रकरणे या फोनमध्ये सुरक्षित आहेत.',
+  );
+  String get signInServerError => _text(
+    'The server had a problem. Try again later.',
+    'सर्वर में समस्या हुई। बाद में कोशिश करें।',
+    'सर्व्हरमध्ये अडचण आली. नंतर प्रयत्न करा.',
+  );
+  String get notConnected => _text(
+    'Not connected to a server',
+    'सर्वर से जुड़ा नहीं',
+    'सर्व्हरशी जोडलेले नाही',
+  );
+  String get enterServerUrl => _text(
+    'Enter the server address',
+    'सर्वर पता दर्ज करें',
+    'सर्व्हर पत्ता नोंदवा',
+  );
+  String get enterWorkerCode => _text(
+    'Enter your worker code',
+    'अपना कार्यकर्ता कोड दर्ज करें',
+    'तुमचा कार्यकर्ता कोड नोंदवा',
+  );
+  String get enterPassword => _text(
+    'Enter your password',
+    'अपना पासवर्ड दर्ज करें',
+    'तुमचा पासवर्ड नोंदवा',
+  );
 }
 
 class _AppLocalizationsDelegate

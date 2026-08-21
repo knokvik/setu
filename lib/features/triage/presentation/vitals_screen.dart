@@ -1,182 +1,136 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../localization/language_switcher.dart';
-import '../domain/models.dart';
-import 'providers.dart';
-import 'voice_recording_screen.dart';
 
-class VitalsScreen extends ConsumerStatefulWidget {
-  const VitalsScreen({super.key});
+/// Phase 3.5 — respiratory-rate tap counter with a 60-second timer.
+///
+/// Counting breaths for a full minute is the measurement ASHAs get wrong most
+/// often, usually by counting for 15 seconds and multiplying. The timer runs
+/// the full 60 seconds and the count is the raw number of taps, so the value
+/// that reaches the engine is the one that was actually observed.
+class RespiratoryRateCounterScreen extends StatefulWidget {
+  const RespiratoryRateCounterScreen({super.key});
 
   @override
-  ConsumerState<VitalsScreen> createState() => _VitalsScreenState();
+  State<RespiratoryRateCounterScreen> createState() => _RespiratoryRateCounterScreenState();
 }
 
-class _VitalsScreenState extends ConsumerState<VitalsScreen> {
-  final _temperatureController = TextEditingController();
-  final _muacController = TextEditingController();
-  int _respiratoryRate = 0;
+class _RespiratoryRateCounterScreenState extends State<RespiratoryRateCounterScreen> {
+  static const _duration = Duration(seconds: 60);
 
-  @override
-  void initState() {
-    super.initState();
-    final vitals = ref.read(draftProvider).vitals;
-    if (vitals.temperature != null)
-      _temperatureController.text = vitals.temperature!.toString();
-    if (vitals.muac != null) _muacController.text = vitals.muac!.toString();
-    _respiratoryRate = vitals.respiratoryRate ?? 0;
-  }
+  Timer? _timer;
+  int _taps = 0;
+  int _secondsLeft = 60;
+  bool _running = false;
+  bool _finished = false;
 
   @override
   void dispose() {
-    _temperatureController.dispose();
-    _muacController.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
-  void _continue() {
-    ref
-        .read(draftProvider.notifier)
-        .setVitals(
-          Vitals(
-            temperature: double.tryParse(_temperatureController.text),
-            respiratoryRate: _respiratoryRate == 0 ? null : _respiratoryRate,
-            muac: double.tryParse(_muacController.text),
-          ),
-        );
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const VoiceRecordingScreen()));
+  void _start() {
+    setState(() {
+      _running = true;
+      _finished = false;
+      _taps = 0;
+      _secondsLeft = 60;
+    });
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      setState(() {
+        _secondsLeft = _secondsLeft - 1;
+        if (_secondsLeft <= 0) {
+          timer.cancel();
+          _running = false;
+          _finished = true;
+        }
+      });
+    });
+  }
+
+  void _tap() {
+    if (!_running) return;
+    setState(() => _taps++);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final progress = 1 - (_secondsLeft / _duration.inSeconds);
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.vitals),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: LanguageSwitcher(),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
-          const ProgressHeader(current: 4, total: 6),
-          const SizedBox(height: 24),
-          SectionTitle(
-            l10n.measureVitals,
-            subtitle: l10n.measureVitalsSubtitle,
-          ),
-          const SizedBox(height: 18),
-          TextField(
-            controller: _temperatureController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.temperature,
-              suffixText: '°C',
-              helperText: l10n.leaveBlank,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.respiratoryRate,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.countBreaths,
-                    style: const TextStyle(color: Colors.black54),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      _CounterButton(
-                        icon: Icons.remove,
-                        onTap: () => setState(
-                          () => _respiratoryRate = (_respiratoryRate - 1).clamp(
-                            0,
-                            200,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          '$_respiratoryRate',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 42,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      _CounterButton(
-                        icon: Icons.add,
-                        onTap: () => setState(
-                          () => _respiratoryRate = (_respiratoryRate + 1).clamp(
-                            0,
-                            200,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Align(
-                    alignment: Alignment.center,
-                    child: Text(
-                      _respiratoryRate == 0
-                          ? l10n.notRecorded
-                          : l10n.breathsMinute,
-                    ),
-                  ),
-                ],
+      appBar: AppBar(title: Text(l10n.qRespiratoryRate)),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.qRespiratoryRate, style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 20),
+              LinearProgressIndicator(value: _running || _finished ? progress : 0, minHeight: 10),
+              const SizedBox(height: 12),
+              Text(
+                '$_secondsLeft s',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
               ),
-            ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: GestureDetector(
+                  onTap: _tap,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: _running ? AppTheme.teal.withValues(alpha: .12) : const Color(0xFFF1F3F5),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: _running ? AppTheme.teal : Colors.black12,
+                        width: _running ? 2.5 : 1,
+                      ),
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$_taps',
+                            style: const TextStyle(fontSize: 76, fontWeight: FontWeight.w900),
+                          ),
+                          Text(l10n.breathsMinute, style: const TextStyle(fontSize: 18)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              if (!_running && !_finished)
+                PrimaryAction(label: l10n.next, icon: Icons.play_arrow_rounded, onPressed: _start),
+              if (_finished) ...[
+                PrimaryAction(
+                  label: l10n.finishAndSave,
+                  onPressed: () => Navigator.of(context).pop(_taps),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: _start,
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  child: Text(l10n.tryAgain),
+                ),
+              ],
+              const SizedBox(height: 12),
+              const DisclaimerBanner(),
+            ],
           ),
-          const SizedBox(height: 18),
-          TextField(
-            controller: _muacController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.muac,
-              suffixText: 'cm',
-              helperText: l10n.optionalNutrition,
-            ),
-          ),
-          const SizedBox(height: 28),
-          PrimaryAction(label: l10n.nextVoice, onPressed: _continue),
-          const SizedBox(height: 12),
-          const DisclaimerBanner(),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _CounterButton extends StatelessWidget {
-  const _CounterButton({required this.icon, required this.onTap});
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 58,
-    height: 58,
-    child: IconButton.filledTonal(onPressed: onTap, icon: Icon(icon, size: 28)),
-  );
 }

@@ -1,0 +1,14 @@
+name: core_extraction
+description: Deterministic lexicon-driven clinical concept extraction for Setu (architecture.md §9).
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.1
+
+dependencies:
+  core_model:
+    path: ../core_model
+
+dev_dependencies:
+  test: ^1.26.2

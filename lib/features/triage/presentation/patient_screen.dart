@@ -1,3 +1,4 @@
+import 'package:core_triage/core_triage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -7,9 +8,11 @@ import '../../../core/widgets/app_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../localization/language_switcher.dart';
 import '../../../localization/localization_extensions.dart';
-import '../domain/models.dart';
+import '../domain/assessment_flow.dart';
+import '../domain/records.dart';
 import 'basic_info_screen.dart';
 import 'guided_danger_signs_screen.dart';
+import 'out_of_scope_screen.dart';
 import 'providers.dart';
 
 class PatientScreen extends ConsumerStatefulWidget {
@@ -24,11 +27,24 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
   void initState() {
     super.initState();
     // Riverpod state must not be changed while this route is mounting.
-    // Reset after the first frame so a new assessment starts cleanly without
-    // triggering "Tried to modify a provider while the widget tree was building".
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(draftProvider.notifier).reset();
+      if (mounted) ref.read(assessmentSessionProvider.notifier).reset();
     });
+  }
+
+  /// SI-6 — an out-of-scope child is routed away before any assessment starts.
+  Future<void> _open(PatientRecord patient) async {
+    final session = ref.read(assessmentSessionProvider.notifier);
+    final state = await session.selectPatient(patient);
+    if (!mounted) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => state is OutOfScope
+            ? OutOfScopeScreen(reason: state.reason, patient: state.patient)
+            : const GuidedDangerSignsScreen(),
+      ),
+    );
   }
 
   @override
@@ -39,10 +55,7 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
       appBar: AppBar(
         title: Text(l10n.newPatient),
         actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: LanguageSwitcher(),
-          ),
+          Padding(padding: EdgeInsets.only(right: 12), child: LanguageSwitcher()),
         ],
       ),
       body: patients.when(
@@ -64,41 +77,29 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
             ),
             if (items.isNotEmpty) ...[
               const SizedBox(height: 26),
-              Text(
-                l10n.savedPatients,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
+              Text(l10n.savedPatients, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               ...items.map(
                 (patient) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Card(
                     child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 5,
-                      ),
-                      leading: const CircleAvatar(
-                        backgroundColor: Color(0xFFE7F4EF),
-                        foregroundColor: AppTheme.teal,
-                        child: Icon(Icons.person),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      leading: CircleAvatar(
+                        backgroundColor: const Color(0xFFE7F4EF),
+                        foregroundColor: patient.isInClinicalScope ? AppTheme.teal : AppTheme.yellow,
+                        child: Icon(patient.isInClinicalScope ? Icons.person : Icons.info_outline),
                       ),
                       title: Text(
-                        patient.name,
+                        patient.displayLabel,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       subtitle: Text(
-                        '${l10n.ageMonthsValue(patient.ageMonths)} · ${l10n.sexLabel(patient.sex)}',
+                        '${patient.localCode} · ${l10n.ageMonthsValue(patient.ageMonths)}'
+                        ' · ${l10n.patientSexLabel(patient.sex)}',
                       ),
                       trailing: const Icon(Icons.arrow_forward_rounded),
-                      onTap: () {
-                        ref.read(draftProvider.notifier).setPatient(patient);
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const GuidedDangerSignsScreen(),
-                          ),
-                        );
-                      },
+                      onTap: () => _open(patient),
                     ),
                   ),
                 ),
@@ -143,16 +144,28 @@ class PatientFormData {
     required this.name,
     required this.ageMonths,
     required this.sex,
+    this.village,
+    this.caregiverContact,
   });
+
   final String name;
   final int ageMonths;
-  final Sex sex;
+  final PatientSex sex;
+  final String? village;
+  final String? caregiverContact;
 }
 
-Patient createPatient(PatientFormData data) => Patient(
-  id: const Uuid().v4(),
-  name: data.name,
-  ageMonths: data.ageMonths,
-  sex: data.sex,
-  createdAt: DateTime.now(),
-);
+PatientRecord createPatient(PatientFormData data, {required String localCode}) {
+  final now = DateTime.now();
+  return PatientRecord(
+    id: const Uuid().v4(),
+    localCode: localCode,
+    name: data.name.trim().isEmpty ? null : data.name.trim(),
+    ageMonths: data.ageMonths,
+    sex: data.sex,
+    village: data.village,
+    caregiverContact: data.caregiverContact,
+    createdAt: now,
+    updatedAt: now,
+  );
+}

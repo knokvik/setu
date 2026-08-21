@@ -48,6 +48,23 @@ dependencies:
   shared_preferences: ^2.5.3
   core_triage:
     path: packages/core_triage
+  core_model:
+    path: packages/core_model
+  core_referral:
+    path: packages/core_referral
+  core_asr:
+    path: packages/core_asr
+  core_extraction:
+    path: packages/core_extraction
+
+  # Phase 2 — encrypted local persistence (§14.1)
+  sqlcipher_flutter_libs: ^0.6.4
+  flutter_secure_storage: ^9.2.2
+  sqlite3: ^2.4.6
+
+  # Phase 5a — connectivity-triggered outbox drain (§12.3)
+  connectivity_plus: ^6.1.0
+  http: ^1.2.2
 
 dev_dependencies:
   flutter_test:
@@ -75,6 +92,7 @@ flutter:
 
   assets:
     - assets/models/
+    - assets/lexicon/
     - assets/vocab/
     - rules/
 

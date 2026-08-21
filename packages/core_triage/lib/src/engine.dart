@@ -1,4 +1,4 @@
-import 'model.dart';
+import 'package:core_model/core_model.dart';
 import 'ruleset.dart';
 
 class EngineInvariantViolation implements Exception {
@@ -9,7 +9,9 @@ class EngineInvariantViolation implements Exception {
 }
 
 class TriageEngine {
-  const TriageEngine._();
+  // Static-only façade: the private constructor exists to prevent
+  // instantiation and is never executed.
+  const TriageEngine._(); // coverage:ignore-line
 
   static const version = '1.0.0';
 
@@ -193,14 +195,32 @@ class TriageEngine {
         unknown.add(field);
       }
     }
-    if (unknown.isNotEmpty || unobtainable.isNotEmpty)
+    final outcome = _evaluateCondition(rule.when, assessment);
+
+    // A rule whose condition is *provably* false cannot fire under any value
+    // of its missing inputs, so it is NOT_FIRED rather than INDETERMINATE.
+    //
+    // This matters in practice: DIA-01 requires four dehydration observations,
+    // but when `symptoms.diarrhoea` is NO the conjunction is already false.
+    // Without this check the engine would block on NEEDS_MORE_INFO and demand
+    // four irrelevant answers for every child who does not have diarrhoea.
+    //
+    // Safety is preserved because three-valued logic only reports FALSE when
+    // some conjunct is definitively false; anything that could still turn out
+    // true evaluates to UNKNOWN and falls through to INDETERMINATE below (SI-3).
+    if (outcome == _ConditionTruth.falseValue) {
+      return _RuleEvaluation(rule, _RuleStatus.notFired, const [], const []);
+    }
+
+    if (unknown.isNotEmpty || unobtainable.isNotEmpty) {
       return _RuleEvaluation(
         rule,
         _RuleStatus.indeterminate,
         unknown,
         unobtainable,
       );
-    final outcome = _evaluateCondition(rule.when, assessment);
+    }
+
     return _RuleEvaluation(
       rule,
       outcome == _ConditionTruth.trueValue

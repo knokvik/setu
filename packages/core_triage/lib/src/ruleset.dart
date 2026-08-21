@@ -1,4 +1,4 @@
-import 'model.dart';
+import 'package:core_model/core_model.dart';
 
 class RuleSetParseException implements Exception {
   const RuleSetParseException(this.message);
@@ -58,6 +58,30 @@ class RuleSet {
           'PENDING',
       rules: rules,
     );
+  }
+
+  /// Every field that some RED-capable rule needs before it can be evaluated.
+  ///
+  /// §10.5 defines the mandatory question set as "the fields that are
+  /// `requires` for at least one RED rule". Deriving it here rather than
+  /// hard-coding a list keeps the UI and the ruleset from drifting apart: add a
+  /// RED rule with a new input and the question set grows with it. If they do
+  /// drift, the engine blocks on NEEDS_MORE_INFO forever and no band is ever
+  /// produced, so this is a correctness property and not a convenience.
+  ///
+  /// `patient.*` paths are excluded: they are synthesised from the patient
+  /// record rather than asked.
+  List<String> get redRequiredFields {
+    final fields = <String>{};
+    for (final rule in rules) {
+      if (rule.severity != RuleSeverity.red) continue;
+      for (final field in rule.requires) {
+        if (field.startsWith('patient.')) continue;
+        fields.add(field);
+      }
+    }
+    final ordered = fields.toList()..sort();
+    return List.unmodifiable(ordered);
   }
 
   RuleDefinition? ruleById(String id) {

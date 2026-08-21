@@ -1,0 +1,57 @@
+name: setu
+repository: https://github.com/Yashrajz06/setu
+
+# architecture.md §6.2 module map, adapted to Flutter:
+#   core-model      -> packages/core_model      (pure data classes)
+#   core-triage     -> packages/core_triage     (rule engine, NO Flutter/IO)
+#   core-referral   -> packages/core_referral   (referral note builder)
+#   core-extraction -> packages/core_extraction (lexicon extractor)
+#   core-asr        -> packages/core_asr        (ASR abstraction + fakes)
+#   app             -> repository root (Flutter application)
+#   backend         -> backend/                 (Dart Frog sync API)
+packages:
+  - packages/**
+  - backend/**
+  - tools/**
+  - .
+
+ignore:
+  - indic_conformer_model/**
+
+command:
+  bootstrap:
+    runPubGetInParallel: true
+
+scripts:
+  # Phase 1 DoD gate — the suite a judge watches run in a terminal.
+  test:core:
+    run: melos exec --scope="core_triage" -- dart test -r expanded
+    description: Golden-case + DSL suite for the deterministic clinical core.
+
+  test:packages:
+    run: melos exec --ignore="setu" --ignore="setu_backend" -- dart test
+    description: Unit tests for every pure Dart package.
+
+  test:app:
+    run: flutter test
+    exec:
+      concurrency: 1
+    packageFilters:
+      scope: setu
+
+  test:all:
+    run: melos run test:packages --no-select && melos run test:app --no-select
+
+  analyze:
+    run: melos exec -- dart analyze --fatal-infos
+    description: Static analysis across every package.
+
+  # Phase 0.4 dependency guard (SI-1): the clinical core stays pure.
+  guard:purity:
+    run: tools/ci/check_core_purity.sh
+    description: Fails if core_triage/core_model reference Flutter, IO, or a transport library.
+
+  coverage:core:
+    run: |
+      melos exec --scope="core_triage" -- dart test --coverage=coverage
+      melos exec --scope="core_triage" -- dart run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib

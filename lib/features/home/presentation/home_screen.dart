@@ -1,3 +1,4 @@
+import 'package:core_triage/core_triage.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ import '../../triage/presentation/guided_danger_signs_screen.dart';
 import '../../triage/presentation/human_gate_screen.dart';
 import '../../triage/presentation/patient_screen.dart';
 import '../../triage/presentation/providers.dart';
-import '../../triage/presentation/result_screen.dart';
+import '../../triage/presentation/saved_case_screen.dart';
 import '../../triage/presentation/vitals_screen.dart';
 import '../../triage/presentation/voice_recording_screen.dart';
 import 'screen_directory_screen.dart';
@@ -84,7 +85,7 @@ class _HomeBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final visits = ref.watch(visitsProvider);
+    final visits = ref.watch(recentCasesProvider);
     final l10n = AppLocalizations.of(context);
 
     return SingleChildScrollView(
@@ -117,7 +118,7 @@ class _HomeBody extends ConsumerWidget {
             icon: Icons.monitor_heart_outlined,
             title: l10n.vitals,
             subtitle: l10n.vitalsSubtitle,
-            screen: const VitalsScreen(),
+            screen: const RespiratoryRateCounterScreen(),
           ),
           _FunctionTile(
             icon: Icons.verified_user_outlined,
@@ -772,7 +773,7 @@ class _RecentCasesSection extends StatelessWidget {
     required this.onOpenHistory,
   });
 
-  final AsyncValue<List<Visit>> visits;
+  final AsyncValue<List<CaseSummary>> visits;
   final VoidCallback onOpenHistory;
 
   @override
@@ -800,13 +801,16 @@ class _RecentCasesSection extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             ...recent.map(
-              (visit) => Padding(
+              (summary) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _HomeCaseCard(
-                  visit: visit,
+                  summary: summary,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => ResultScreen(visit: visit),
+                      builder: (_) => SavedCaseScreen(
+                        record: summary.record,
+                        patientLabel: summary.displayLabel,
+                      ),
                     ),
                   ),
                 ),
@@ -852,16 +856,16 @@ class _HomeEmptyState extends StatelessWidget {
 }
 
 class _HomeCaseCard extends StatelessWidget {
-  const _HomeCaseCard({required this.visit, required this.onTap});
+  const _HomeCaseCard({required this.summary, required this.onTap});
 
-  final Visit visit;
+  final CaseSummary summary;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final result = visit.result;
-    final color = _flagColor(result?.flag ?? TriageFlag.needsMoreInfo);
+    final result = summary.record.result;
+    final color = _bandColor(result.band);
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -884,7 +888,7 @@ class _HomeCaseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      visit.patient.name,
+                      summary.displayLabel,
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
@@ -893,14 +897,12 @@ class _HomeCaseCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${l10n.ageMonthsValue(visit.patient.ageMonths)} · ${_formatDate(visit.createdAt)}',
+                      '${l10n.ageMonthsValue(summary.ageMonths)} · ${_formatDate(summary.createdAt)}',
                       style: const TextStyle(color: Colors.black54),
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      result == null
-                          ? l10n.savingLocally
-                          : l10n.triageFlagLabel(result.flag),
+                      l10n.bandLabel(result.band),
                       style: TextStyle(
                         color: color,
                         fontWeight: FontWeight.w800,
@@ -920,11 +922,11 @@ class _HomeCaseCard extends StatelessWidget {
   static String _formatDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
 
-  static Color _flagColor(TriageFlag flag) => switch (flag) {
-    TriageFlag.red => AppTheme.red,
-    TriageFlag.yellow || TriageFlag.needsMoreInfo => AppTheme.yellow,
-    TriageFlag.green => AppTheme.green,
-    TriageFlag.outOfScope => AppTheme.navy,
+  static Color _bandColor(TriageBand band) => switch (band) {
+    TriageBand.red => AppTheme.red,
+    TriageBand.yellow || TriageBand.needsMoreInfo => AppTheme.yellow,
+    TriageBand.green => AppTheme.green,
+    TriageBand.outOfScope => AppTheme.navy,
   };
 }
 

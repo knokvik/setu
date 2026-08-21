@@ -23,7 +23,7 @@
   "vitals": "Vitals",
   "vitalsSubtitle": "Temperature, respiratory rate, and MUAC",
   "humanGate": "Human Gate",
-  "humanGateSubtitle": "Review and confirm information before the result",
+  "humanGateSubtitle": "Review every field before the result",
   "recentCases": "Recent cases",
   "recentCasesSubtitle": "Safely saved on your device",
   "viewAll": "View all",
@@ -92,7 +92,6 @@
   "moreInformationNeeded": "More information needed",
   "blockingQuestions": "Please answer these fields before a safe band can be shown:",
   "editDetails": "Edit details",
-  "humanGateSubtitle": "Review every field before the result",
   "humanGateDescription": "Voice and manual inputs are drafts until you confirm them.",
   "guidedAnswers": "Guided answers",
   "voiceTranscript": "Voice transcript",
@@ -177,5 +176,313 @@
   "dataCompleteness": "Data completeness",
   "ruleEvidenceLinked": "Rule evidence linked",
   "offlinePathReady": "Offline path ready",
-  "disclaimer": "Clinical decision-support and triage aid. Not a diagnosis. Does not replace a doctor or emergency care."
+  "disclaimer": "Clinical decision-support and triage aid. Not a diagnosis. Does not replace a doctor or emergency care.",
+  "qCough": "Does the child have a cough or difficulty breathing?",
+  "@qCough": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qFever": "Does the child have fever, or has the body felt hot?",
+  "@qFever": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qGrunting": "When the child breathes OUT, do you hear a short grunting sound?",
+  "@qGrunting": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qNasalFlaring": "When the child breathes IN, do the sides of the nose widen?",
+  "@qNasalFlaring": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qSevereDistress": "Is the child struggling so hard to breathe that they cannot feed or speak?",
+  "@qSevereDistress": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qObservedLethargic": "Is the child unusually sleepy, or hard to wake even when you call?",
+  "@qObservedLethargic": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qSunkenEyes": "Do the child’s eyes look sunken compared with usual?",
+  "@qSunkenEyes": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qStiffNeck": "When you gently bend the neck forward, is it stiff or does the child resist?",
+  "@qStiffNeck": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qOedema": "Press the top of BOTH feet for 3 seconds. Does a dent stay in the skin?",
+  "@qOedema": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qWasting": "Are the ribs and shoulder bones clearly visible, with very little muscle?",
+  "@qWasting": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qSkinPinch": "Pinch the skin of the abdomen and release. How fast does it go back?",
+  "@qSkinPinch": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "skinPinchNormal": "Goes back immediately",
+  "@skinPinchNormal": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "skinPinchSlow": "Goes back slowly (under 2 seconds)",
+  "@skinPinchSlow": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "skinPinchVerySlow": "Goes back very slowly (over 2 seconds)",
+  "@skinPinchVerySlow": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qDrinking": "Offer the child water. How does the child drink?",
+  "@qDrinking": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "drinkingNormal": "Drinks normally",
+  "@drinkingNormal": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "drinkingEager": "Drinks eagerly, seems very thirsty",
+  "@drinkingEager": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "drinkingPoor": "Drinks poorly or is unable to drink",
+  "@drinkingPoor": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qTemperature": "Measure the temperature (°C, axillary)",
+  "@qTemperature": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qRespiratoryRate": "Count the breaths for a full 60 seconds",
+  "@qRespiratoryRate": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "qMuac": "Measure mid-upper arm circumference (mm)",
+  "@qMuac": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "cannotCheck": "Cannot check",
+  "@cannotCheck": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "cannotCheckHint": "Marking this raises the risk level to at least YELLOW and tells the doctor it was not measured.",
+  "@cannotCheckHint": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "questionProgress": "Question {current} of {total}",
+  "@questionProgress": {
+    "description": "Assessment question or option (TODO: native-speaker review, phases.md 8.1)",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "outOfScopeBody": "This tool covers children from 2 months up to 5 years. For this child, contact the PHC for advice.",
+  "@outOfScopeBody": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "whyThisBand": "Why this result",
+  "@whyThisBand": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "whatToDoNext": "What to do next",
+  "@whatToDoNext": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "notCheckedLabel": "Not checked",
+  "@notCheckedLabel": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "escalateTitle": "I am worried about this child",
+  "@escalateTitle": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "escalateHint": "This raises the result to RED. It can never be lowered.",
+  "@escalateHint": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "escalateAction": "Raise to RED",
+  "@escalateAction": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "escalateNoteLabel": "What worries you? (optional)",
+  "@escalateNoteLabel": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "pendingToSync": "{count} pending",
+  "@pendingToSync": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "answerRecorded": "Answer recorded",
+  "@answerRecorded": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "enterValue": "Enter the value",
+  "@enterValue": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "valueOutOfRange": "That value looks out of range — please check",
+  "@valueOutOfRange": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "finishAndSave": "Finish and save",
+  "@finishAndSave": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "assessmentSavedOffline": "Saved on this phone. It will sync when there is a network.",
+  "@assessmentSavedOffline": {
+    "description": "Result/flow string (TODO: native-speaker review, phases.md 8.1)"
+  },
+  "tryAgain": "Count again",
+  "@tryAgain": {
+    "description": "RR counter action"
+  },
+  "syncAllSynced": "All synced",
+  "@syncAllSynced": {
+    "description": "Sync status string (§12.6)"
+  },
+  "syncRunning": "Syncing {done} of {total}…",
+  "@syncRunning": {
+    "description": "Sync status string (§12.6)",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNeedsAttention": "{count} need attention",
+  "@syncNeedsAttention": {
+    "description": "Sync status string (§12.6)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncRetryNow": "Retry now",
+  "@syncRetryNow": {
+    "description": "Sync status string (§12.6)"
+  },
+  "syncStatusTitle": "Sync status",
+  "@syncStatusTitle": {
+    "description": "Sync status string (§12.6)"
+  },
+  "syncQueueEmpty": "Nothing waiting to sync.",
+  "@syncQueueEmpty": {
+    "description": "Sync status string (§12.6)"
+  },
+  "syncItemPending": "Waiting for network",
+  "@syncItemPending": {
+    "description": "Sync status string (§12.6)"
+  },
+  "syncItemInFlight": "Sending…",
+  "@syncItemInFlight": {
+    "description": "Sync status string (§12.6)"
+  },
+  "syncItemSent": "Sent",
+  "@syncItemSent": {
+    "description": "Sync status string (§12.6)"
+  },
+  "syncItemFailed": "Could not send — needs attention",
+  "@syncItemFailed": {
+    "description": "Sync status string (§12.6)"
+  },
+  "syncAttempts": "{count} attempts",
+  "@syncAttempts": {
+    "description": "Sync status string (§12.6)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "village": "Village",
+  "@village": {
+    "description": "Sync status string (§12.6)"
+  },
+  "signInTitle": "Connect to PHC",
+  "@signInTitle": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "signInSubtitle": "Only needed to send saved cases to the doctor. Assessments work without it.",
+  "@signInSubtitle": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "serverUrl": "PHC server address",
+  "@serverUrl": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "workerCode": "Worker code",
+  "@workerCode": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "password": "Password",
+  "@password": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "signInAction": "Sign in",
+  "@signInAction": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "signOutAction": "Sign out",
+  "@signOutAction": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "signedInAs": "Signed in as {name}",
+  "@signedInAs": {
+    "description": "Auth/connection string (§13.2)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signInInvalid": "Worker code or password is incorrect.",
+  "@signInInvalid": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "signInRateLimited": "Too many attempts. Try again in 15 minutes.",
+  "@signInRateLimited": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "signInRevoked": "This device has been blocked. Contact your supervisor.",
+  "@signInRevoked": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "signInUnreachable": "Could not reach the server. Cases stay saved on this phone.",
+  "@signInUnreachable": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "signInServerError": "The server had a problem. Try again later.",
+  "@signInServerError": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "notConnected": "Not connected to a server",
+  "@notConnected": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "enterServerUrl": "Enter the server address",
+  "@enterServerUrl": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "enterWorkerCode": "Enter your worker code",
+  "@enterWorkerCode": {
+    "description": "Auth/connection string (§13.2)"
+  },
+  "enterPassword": "Enter your password",
+  "@enterPassword": {
+    "description": "Auth/connection string (§13.2)"
+  }
 }

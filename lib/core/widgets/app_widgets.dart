@@ -1,36 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../features/sync/presentation/sync_status_chip.dart';
 import '../theme/app_theme.dart';
 
+/// The always-visible sync indicator (§6.4, §12.6).
+///
+/// Delegates to [SyncStatusChip] so every surface that already shows this badge
+/// reports the real queue depth rather than a static label. Offline is normal,
+/// so it renders as a count, never as an error.
 class OfflineBadge extends StatelessWidget {
   const OfflineBadge({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE7F4EF),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.cloud_off_rounded, size: 16, color: AppTheme.green),
-          SizedBox(width: 6),
-          Text(
-            l10n.offlineReady,
-            style: const TextStyle(
-              color: AppTheme.green,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const SyncStatusChip();
 }
 
 class DisclaimerBanner extends StatelessWidget {

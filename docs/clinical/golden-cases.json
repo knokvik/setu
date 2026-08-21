@@ -6088,10 +6088,10 @@
     },
     {
       "case_id": "GC-043",
-      "description": "Unobtainable temperature floors yellow",
+      "description": "Unobtainable temperature floors yellow in a 2-3 month infant, where FEV-02 is applicable and cannot be excluded",
       "input": {
         "patient": {
-          "age_months": 24,
+          "age_months": 3,
           "sex": "F"
         },
         "fields": {
@@ -6227,7 +6227,8 @@
       "clinical_review": {
         "reviewer": null,
         "status": "PENDING"
-      }
+      },
+      "notes": "Age changed 24m -> 3m. FEV-02 (temp >= 38.5 in 2-3 months) is the only RED rule requiring vitals.temperature_c, so at 24 months an unmeasured temperature cannot change any band and must not floor. At 3 months it can, and must floor. TODO(clinical): confirm this reading with the reviewer."
     },
     {
       "case_id": "GC-044",

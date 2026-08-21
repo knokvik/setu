@@ -1,0 +1,151 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Phase 0.4 + SI-1/SI-11. Runs first and fast: if the clinical core is not
+  # pure, nothing else matters.
+  purity-guard:
+    name: Clinical core purity guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: chmod +x tools/ci/check_core_purity.sh
+      - run: ./tools/ci/check_core_purity.sh
+
+  # Phase 1.5 — the golden-case suite as a hard gate.
+  clinical-core:
+    name: Clinical core (engine + golden cases)
+    runs-on: ubuntu-latest
+    needs: purity-guard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Resolve core_model
+        working-directory: packages/core_model
+        run: dart pub get
+
+      - name: Analyze core_model
+        working-directory: packages/core_model
+        run: dart analyze --fatal-infos
+
+      - name: Test core_model
+        working-directory: packages/core_model
+        run: dart test
+
+      - name: Resolve core_triage
+        working-directory: packages/core_triage
+        run: dart pub get
+
+      - name: Analyze core_triage
+        working-directory: packages/core_triage
+        run: dart analyze --fatal-infos
+
+      - name: Golden-case gate
+        working-directory: packages/core_triage
+        run: dart test -r expanded --coverage=coverage
+
+      - name: Enforce coverage floor on rule evaluation
+        working-directory: packages/core_triage
+        run: |
+          dart pub global activate coverage
+          dart pub global run coverage:format_coverage \
+            --lcov --in=coverage --out=coverage/lcov.info \
+            --check-ignore --report-on=lib --packages=.dart_tool/package_config.json
+          dart run tool/check_coverage.dart coverage/lcov.info
+
+  pure-packages:
+    name: Pure packages (referral, extraction, asr)
+    runs-on: ubuntu-latest
+    needs: purity-guard
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [core_referral, core_extraction, core_asr]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - name: Resolve
+        working-directory: packages/${{ matrix.package }}
+        run: dart pub get
+      - name: Analyze
+        working-directory: packages/${{ matrix.package }}
+        run: dart analyze --fatal-infos
+      - name: Test
+        working-directory: packages/${{ matrix.package }}
+        run: dart test
+
+  app:
+    name: Flutter app
+    runs-on: ubuntu-latest
+    needs: purity-guard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  backend:
+    name: Sync backend
+    runs-on: ubuntu-latest
+    needs: purity-guard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - name: Resolve
+        working-directory: backend
+        run: dart pub get
+      - name: Analyze
+        working-directory: backend
+        run: dart analyze --fatal-infos
+      - name: Test
+        working-directory: backend
+        run: dart test
+
+  dashboard:
+    name: PHC dashboard (web)
+    runs-on: ubuntu-latest
+    needs: purity-guard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve
+        working-directory: dashboard
+        run: flutter pub get
+      - name: Analyze
+        working-directory: dashboard
+        run: flutter analyze
+      - name: Test
+        working-directory: dashboard
+        run: flutter test
+
+  # SI-10 / §20: no clinical PII may be written to logs, and the app must not
+  # claim to diagnose.
+  claims-and-logging-guard:
+    name: Claims and log-redaction guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: chmod +x tools/ci/check_claims.sh
+      - run: ./tools/ci/check_claims.sh

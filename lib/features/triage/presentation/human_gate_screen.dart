@@ -1,14 +1,23 @@
+import 'package:core_triage/core_triage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../localization/language_switcher.dart';
-import '../../../localization/localization_extensions.dart';
-import '../domain/models.dart';
+import '../domain/assessment_draft.dart';
+import '../domain/assessment_flow.dart';
+import 'guided_danger_signs_screen.dart';
 import 'providers.dart';
-import 'result_screen.dart';
+import 'question_catalogue.dart';
 
+/// The human gate (SI-5, §9.6).
+///
+/// Everything the extractor produced arrives here as a *draft*. Until the
+/// worker accepts a value it stays `EXTRACTED_UNCONFIRMED` and is invisible to
+/// the engine. Rejecting a value drops it rather than recording a negative:
+/// "the model was wrong" is not the same clinical fact as "the answer is no".
 class HumanGateScreen extends ConsumerStatefulWidget {
   const HumanGateScreen({super.key});
 
@@ -17,473 +26,217 @@ class HumanGateScreen extends ConsumerStatefulWidget {
 }
 
 class _HumanGateScreenState extends ConsumerState<HumanGateScreen> {
-  bool _processing = false;
+  final Map<String, SourcedValue> _accepted = {};
+  final Set<String> _rejected = {};
 
-  Future<void> _confirm() async {
-    final l10n = AppLocalizations.of(context);
-    setState(() => _processing = true);
-    final model = await ref.read(decisionModelProvider.future);
-    final result = await model.evaluate(ref.read(draftProvider));
-    if (result.flag == TriageFlag.needsMoreInfo) {
-      if (mounted) {
-        setState(() => _processing = false);
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.moreInformationNeeded),
-            content: Text(
-              '${l10n.blockingQuestions}\n\n${result.blockingQuestions.join('\n')}',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.editDetails),
-              ),
-            ],
-          ),
-        );
-      }
-      return;
-    }
-    ref.read(draftProvider.notifier).setResult(result);
-    if (mounted) {
-      setState(() => _processing = false);
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const ResultScreen()),
-      );
-    }
+  AssessmentDraft? get _draft => switch (ref.read(assessmentSessionProvider)) {
+    ExtractedDraft(:final draft) => draft,
+    Confirmation(:final draft) => draft,
+    ManualFallback(:final draft) => draft,
+    _ => null,
+  };
+
+  /// Only fields the extractor drafted need confirming. Anything the worker
+  /// already answered directly is not re-litigated here.
+  List<MapEntry<String, SourcedValue>> get _pending {
+    final draft = _draft;
+    if (draft == null) return const [];
+    return draft.fields.entries
+        .where((entry) => entry.value.source == ClinicalSource.extractedUnconfirmed)
+        .toList(growable: false);
   }
 
-  Future<void> _edit() async {
-    await showModalBottomSheet<void>(
+  void _accept(String path, SourcedValue value) => setState(() {
+    _rejected.remove(path);
+    _accepted[path] = SourcedValue(value: value.value, source: ClinicalSource.confirmedByWorker);
+  });
+
+  void _reject(String path) => setState(() {
+    _accepted.remove(path);
+    _rejected.add(path);
+  });
+
+  Future<void> _edit(String path, SourcedValue value) async {
+    final controller = TextEditingController(text: value.value?.toString() ?? '');
+    final l10n = AppLocalizations.of(context);
+
+    final edited = await showDialog<String>(
       context: context,
-      isScrollControlled: true,
-      builder: (_) => const _EditDraftSheet(),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(QuestionCatalogue.forPath(path)?.prompt(l10n) ?? path),
+        content: TextField(controller: controller, autofocus: true),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.no)),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: Text(l10n.saveEdits),
+          ),
+        ],
+      ),
+    );
+
+    if (edited == null || edited.isEmpty) return;
+    _accept(path, SourcedValue(value: edited, source: ClinicalSource.confirmedByWorker));
+  }
+
+  void _continue() {
+    final session = ref.read(assessmentSessionProvider.notifier);
+    final state = ref.read(assessmentSessionProvider);
+
+    if (state is ExtractedDraft) session.send(const QuestionsComplete());
+    // Only accepted values cross the gate. Rejected and untouched drafts are
+    // simply not passed on, so they remain UNKNOWN to the engine.
+    session.send(FieldsConfirmed(Map.of(_accepted)));
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const GuidedDangerSignsScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final draft = ref.watch(draftProvider);
-    final patient = draft.patient;
+    final pending = _pending;
+    final draft = _draft;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.confirmDetails),
+        title: Text(l10n.humanGate),
         actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: LanguageSwitcher(),
-          ),
+          Padding(padding: EdgeInsets.only(right: 12), child: LanguageSwitcher()),
         ],
       ),
-      body: Stack(
-        children: [
-          ListView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-            children: [
-              const ProgressHeader(current: 6, total: 6),
-              const SizedBox(height: 22),
-              SectionTitle(l10n.humanGate, subtitle: l10n.humanGateSubtitle),
-              const SizedBox(height: 8),
-              Text(
-                l10n.humanGateDescription,
-                style: const TextStyle(color: Colors.black54),
-              ),
-              const SizedBox(height: 18),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                  child: Column(
-                    children: [
-                      FieldRow(
-                        label: l10n.newPatient,
-                        value: patient?.name ?? '—',
-                        icon: Icons.person,
-                      ),
-                      FieldRow(
-                        label: l10n.ageInMonths,
-                        value: patient == null
-                            ? '—'
-                            : l10n.ageMonthsValue(patient.ageMonths),
-                        icon: Icons.cake_outlined,
-                      ),
-                      FieldRow(
-                        label: l10n.sex,
-                        value: patient == null
-                            ? '—'
-                            : l10n.sexLabel(patient.sex),
-                        icon: Icons.wc_rounded,
-                      ),
-                    ],
-                  ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          children: [
+            SectionTitle(l10n.humanGate, subtitle: l10n.humanGateSubtitle),
+            const SizedBox(height: 12),
+
+            if (draft?.capture.transcriptRaw != null) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF6F7F9),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.black12),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.guidedAnswers,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      FieldRow(
-                        label: l10n.dangerDrinkQuestion,
-                        value: l10n.answerLabel(draft.symptoms.unableToDrink),
-                        icon: Icons.local_drink,
-                      ),
-                      FieldRow(
-                        label: l10n.dangerVomitsQuestion,
-                        value: l10n.answerLabel(
-                          draft.symptoms.vomitsEverything,
-                        ),
-                        icon: Icons.sick,
-                      ),
-                      FieldRow(
-                        label: l10n.dangerConvulsionsQuestion,
-                        value: l10n.answerLabel(draft.symptoms.convulsions),
-                        icon: Icons.bolt,
-                      ),
-                      FieldRow(
-                        label: l10n.dangerConvulsingNowQuestion,
-                        value: l10n.answerLabel(draft.symptoms.convulsingNow),
-                        icon: Icons.flash_on,
-                      ),
-                      FieldRow(
-                        label: l10n.dangerLethargicQuestion,
-                        value: l10n.answerLabel(draft.symptoms.lethargic),
-                        icon: Icons.bedtime,
-                      ),
-                      FieldRow(
-                        label: l10n.dangerChestQuestion,
-                        value: l10n.answerLabel(draft.symptoms.chestIndrawing),
-                        icon: Icons.air,
-                      ),
-                      FieldRow(
-                        label: l10n.dangerStridorQuestion,
-                        value: l10n.answerLabel(draft.symptoms.stridorWhenCalm),
-                        icon: Icons.volume_up,
-                      ),
-                      FieldRow(
-                        label: l10n.dangerDiarrhoeaQuestion,
-                        value: l10n.answerLabel(draft.symptoms.diarrhoea),
-                        icon: Icons.water_drop,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                  child: Column(
-                    children: [
-                      FieldRow(
-                        label: l10n.temperature,
-                        value: draft.vitals.temperature == null
-                            ? l10n.notRecorded
-                            : '${draft.vitals.temperature} °C',
-                        icon: Icons.thermostat,
-                      ),
-                      FieldRow(
-                        label: l10n.respiratoryRate,
-                        value: draft.vitals.respiratoryRate == null
-                            ? l10n.notRecorded
-                            : '${draft.vitals.respiratoryRate} / min',
-                        icon: Icons.air,
-                      ),
-                      FieldRow(
-                        label: l10n.muac,
-                        value: draft.vitals.muac == null
-                            ? l10n.notRecorded
-                            : '${draft.vitals.muac} cm',
-                        icon: Icons.straighten,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.voiceTranscript,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        draft.transcript.isEmpty
-                            ? l10n.noVoiceNote
-                            : draft.transcript,
-                      ),
-                    ],
-                  ),
+                child: Text(
+                  draft!.capture.transcriptRaw!,
+                  style: const TextStyle(fontSize: 17, height: 1.4),
                 ),
               ),
               const SizedBox(height: 18),
-              OutlinedButton.icon(
-                onPressed: _edit,
-                icon: const Icon(Icons.edit_rounded),
-                label: Text(l10n.editDetails),
-              ),
-              const SizedBox(height: 12),
-              PrimaryAction(
-                label: l10n.confirmAndContinue,
-                icon: Icons.verified_rounded,
-                onPressed: _processing ? null : _confirm,
-              ),
-              const SizedBox(height: 14),
-              const DisclaimerBanner(),
             ],
-          ),
-          if (_processing)
-            Container(
-              color: Colors.white.withValues(alpha: .9),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.processingOffline,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
 
-class _EditDraftSheet extends ConsumerStatefulWidget {
-  const _EditDraftSheet();
+            if (pending.isEmpty)
+              Text(l10n.demoNoDangerSign, style: const TextStyle(fontSize: 17)),
 
-  @override
-  ConsumerState<_EditDraftSheet> createState() => _EditDraftSheetState();
-}
+            for (final entry in pending)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _DraftFieldCard(
+                  path: entry.key,
+                  value: entry.value,
+                  accepted: _accepted.containsKey(entry.key),
+                  rejected: _rejected.contains(entry.key),
+                  onAccept: () => _accept(entry.key, entry.value),
+                  onReject: () => _reject(entry.key),
+                  onEdit: () => _edit(entry.key, entry.value),
+                ),
+              ),
 
-class _EditDraftSheetState extends ConsumerState<_EditDraftSheet> {
-  late final TextEditingController _temp;
-  late final TextEditingController _rr;
-  late final TextEditingController _muac;
-  late final TextEditingController _text;
-  late SymptomChecklist _symptoms;
-
-  @override
-  void initState() {
-    super.initState();
-    final draft = ref.read(draftProvider);
-    _temp = TextEditingController(
-      text: draft.vitals.temperature?.toString() ?? '',
-    );
-    _rr = TextEditingController(
-      text: draft.vitals.respiratoryRate?.toString() ?? '',
-    );
-    _muac = TextEditingController(text: draft.vitals.muac?.toString() ?? '');
-    _text = TextEditingController(
-      text: draft.freeTextSymptoms.isEmpty
-          ? draft.transcript
-          : draft.freeTextSymptoms,
-    );
-    _symptoms = draft.symptoms;
-  }
-
-  @override
-  void dispose() {
-    _temp.dispose();
-    _rr.dispose();
-    _muac.dispose();
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    ref.read(draftProvider.notifier).setSymptoms(_symptoms);
-    ref
-        .read(draftProvider.notifier)
-        .setVitals(
-          Vitals(
-            temperature: double.tryParse(_temp.text),
-            respiratoryRate: int.tryParse(_rr.text),
-            muac: double.tryParse(_muac.text),
-          ),
-        );
-    ref.read(draftProvider.notifier).setFreeText(_text.text);
-    Navigator.pop(context);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          18,
-          20,
-          MediaQuery.viewInsetsOf(context).bottom + 18,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.editDetails,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _AnswerDropdown(
-                label: l10n.dangerDrinkQuestion,
-                value: _symptoms.unableToDrink,
-                onChanged: (value) => setState(
-                  () => _symptoms = _symptoms.copyWith(unableToDrink: value),
-                ),
-              ),
-              _AnswerDropdown(
-                label: l10n.dangerVomitsQuestion,
-                value: _symptoms.vomitsEverything,
-                onChanged: (value) => setState(
-                  () => _symptoms = _symptoms.copyWith(vomitsEverything: value),
-                ),
-              ),
-              _AnswerDropdown(
-                label: l10n.dangerConvulsionsQuestion,
-                value: _symptoms.convulsions,
-                onChanged: (value) => setState(
-                  () => _symptoms = _symptoms.copyWith(convulsions: value),
-                ),
-              ),
-              _AnswerDropdown(
-                label: l10n.dangerConvulsingNowQuestion,
-                value: _symptoms.convulsingNow,
-                onChanged: (value) => setState(
-                  () => _symptoms = _symptoms.copyWith(convulsingNow: value),
-                ),
-              ),
-              _AnswerDropdown(
-                label: l10n.dangerLethargicQuestion,
-                value: _symptoms.lethargic,
-                onChanged: (value) => setState(
-                  () => _symptoms = _symptoms.copyWith(lethargic: value),
-                ),
-              ),
-              _AnswerDropdown(
-                label: l10n.dangerChestQuestion,
-                value: _symptoms.chestIndrawing,
-                onChanged: (value) => setState(
-                  () => _symptoms = _symptoms.copyWith(chestIndrawing: value),
-                ),
-              ),
-              _AnswerDropdown(
-                label: l10n.dangerStridorQuestion,
-                value: _symptoms.stridorWhenCalm,
-                onChanged: (value) => setState(
-                  () => _symptoms = _symptoms.copyWith(stridorWhenCalm: value),
-                ),
-              ),
-              _AnswerDropdown(
-                label: l10n.dangerDiarrhoeaQuestion,
-                value: _symptoms.diarrhoea,
-                onChanged: (value) => setState(
-                  () => _symptoms = _symptoms.copyWith(diarrhoea: value),
-                ),
-              ),
-              const SizedBox(height: 4),
-              TextField(
-                controller: _temp,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: '${l10n.temperature} °C',
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _rr,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.respiratoryRatePerMinute,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _muac,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(labelText: '${l10n.muac} cm'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _text,
-                maxLines: 3,
-                decoration: InputDecoration(labelText: l10n.freeTextSymptoms),
-              ),
-              const SizedBox(height: 18),
-              PrimaryAction(
-                label: l10n.saveEdits,
-                icon: Icons.save_rounded,
-                onPressed: _save,
-              ),
-            ],
-          ),
+            const SizedBox(height: 20),
+            PrimaryAction(label: l10n.next, onPressed: _continue),
+            const SizedBox(height: 12),
+            const DisclaimerBanner(),
+          ],
         ),
       ),
     );
   }
 }
 
-class _AnswerDropdown extends StatelessWidget {
-  const _AnswerDropdown({
-    required this.label,
+class _DraftFieldCard extends StatelessWidget {
+  const _DraftFieldCard({
+    required this.path,
     required this.value,
-    required this.onChanged,
+    required this.accepted,
+    required this.rejected,
+    required this.onAccept,
+    required this.onReject,
+    required this.onEdit,
   });
-  final String label;
-  final Answer value;
-  final ValueChanged<Answer?> onChanged;
+
+  final String path;
+  final SourcedValue value;
+  final bool accepted;
+  final bool rejected;
+  final VoidCallback onAccept;
+  final VoidCallback onReject;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DropdownButtonFormField<Answer>(
-      initialValue: value,
-      decoration: InputDecoration(labelText: label),
-      items: Answer.values
-          .map(
-            (answer) => DropdownMenuItem(
-              value: answer,
-              child: Text(l10n.answerLabel(answer)),
+    final label = QuestionCatalogue.forPath(path)?.prompt(l10n) ?? path;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(Icons.mic_none_rounded, size: 18, color: Colors.black45),
+                const SizedBox(width: 6),
+                Text(
+                  '${value.value}',
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                ),
+                const Spacer(),
+                if (accepted) const Icon(Icons.check_circle, color: AppTheme.green),
+                if (rejected) const Icon(Icons.cancel, color: AppTheme.red),
+              ],
             ),
-          )
-          .toList(),
-      onChanged: onChanged,
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onAccept,
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(l10n.yes),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onReject,
+                    icon: const Icon(Icons.close_rounded),
+                    label: Text(l10n.no),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_rounded),
+                    label: Text(l10n.saveEdits),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

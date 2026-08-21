@@ -78,7 +78,7 @@ class ScreenDirectoryContent extends StatelessWidget {
         title: l10n.vitals,
         subtitle: l10n.screenVitalsSubtitle,
         icon: Icons.monitor_heart_outlined,
-        builder: (_) => const VitalsScreen(),
+        builder: (_) => const RespiratoryRateCounterScreen(),
       ),
       _PageEntry(
         title: l10n.voiceRecording,
@@ -96,7 +96,7 @@ class ScreenDirectoryContent extends StatelessWidget {
         title: l10n.triageResult,
         subtitle: l10n.screenResultSubtitle,
         icon: Icons.flag_outlined,
-        builder: (_) => ResultScreen(visit: _demoVisit(l10n)),
+        builder: (_) => const ResultScreen(),
       ),
       _PageEntry(
         title: l10n.history,
@@ -142,39 +142,6 @@ class ScreenDirectoryContent extends StatelessWidget {
     );
   }
 
-  static Visit _demoVisit(AppLocalizations l10n) {
-    final patient = Patient(
-      id: 'screen-preview-patient',
-      name: l10n.demoChild,
-      ageMonths: 8,
-      sex: Sex.female,
-      createdAt: DateTime(2026, 1, 1),
-    );
-    return Visit(
-      id: 'screen-preview-visit',
-      patient: patient,
-      createdAt: DateTime(2026, 1, 1),
-      symptoms: const SymptomChecklist(
-        unableToDrink: Answer.no,
-        vomitsEverything: Answer.no,
-        convulsions: Answer.no,
-        convulsingNow: Answer.no,
-        lethargic: Answer.no,
-        chestIndrawing: Answer.no,
-        stridorWhenCalm: Answer.no,
-        diarrhoea: Answer.no,
-      ),
-      vitals: const Vitals(temperature: 37.1, respiratoryRate: 30, muac: 13.2),
-      freeTextSymptoms: l10n.demoResultForReview,
-      result: TriageResult(
-        flag: TriageFlag.green,
-        reason: l10n.demoNoDangerSign,
-        referralNote: l10n.demoRoutineObservation,
-        confidence: 0.9,
-        firedRuleIds: const ['SCREEN-PREVIEW'],
-      ),
-    );
-  }
 }
 
 class _PageEntry {

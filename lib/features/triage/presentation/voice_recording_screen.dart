@@ -1,3 +1,4 @@
+import 'package:core_triage/core_triage.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import '../../../core/widgets/app_widgets.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../localization/language_switcher.dart';
 import 'human_gate_screen.dart';
+import '../domain/assessment_flow.dart';
 import 'providers.dart';
 
 class VoiceRecordingScreen extends ConsumerStatefulWidget {
@@ -106,23 +108,50 @@ class _VoiceRecordingScreenState extends ConsumerState<VoiceRecordingScreen> {
   }
 
   Future<void> _processAndContinue() async {
+    final session = ref.read(assessmentSessionProvider.notifier);
+
+    if (ref.read(assessmentSessionProvider) is PatientSelected) {
+      session.send(const BeginAssessment());
+      session.send(const ChooseVoice());
+    }
+
     if (_recordedPath == null) {
+      // No audio: fall straight through to the manual path. The voice layer is
+      // never on the critical path (SI-8, Phase 3 DoD).
+      session.send(const TranscriptionFailed('no audio recorded'));
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const HumanGateScreen()));
       return;
     }
+
     setState(() => _processing = true);
+    session.send(RecordingFinished(_recordedPath!));
+
     final transcript = await ref
         .read(speechToTextProvider)
         .transcribe(_recordedPath!, language: _language);
-    ref
-        .read(draftProvider.notifier)
-        .setAudio(path: _recordedPath, transcript: transcript);
-    if (mounted) {
-      setState(() => _processing = false);
-      Navigator.of(context)
-          .push(MaterialPageRoute(builder: (_) => const HumanGateScreen()));
+
+    // Extraction is deterministic and local (§9.1). A failure to load the
+    // lexicon must not block the assessment, so it degrades to no drafts.
+    Map<String, SourcedValue> drafted = const {};
+    try {
+      final extractor = await ref.read(extractorProvider.future);
+      drafted = extractor.extract(transcript).toFieldMap();
+    } on Object {
+      drafted = const {};
     }
+
+    if (!mounted) return;
+    setState(() => _processing = false);
+
+    // Extracted values enter as drafts only; the human gate decides (SI-5).
+    session.send(TranscriptionSucceeded(
+      fields: drafted,
+      transcript: transcript,
+      confidence: 0.8,
+    ));
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const HumanGateScreen()));
   }
 
   @override

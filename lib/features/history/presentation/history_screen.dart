@@ -1,3 +1,4 @@
+import 'package:core_triage/core_triage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,7 +8,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../localization/language_switcher.dart';
 import '../../triage/domain/models.dart';
 import '../../triage/presentation/providers.dart';
-import '../../triage/presentation/result_screen.dart';
+import '../../triage/presentation/providers.dart';
+import '../../triage/presentation/saved_case_screen.dart';
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
@@ -15,7 +17,7 @@ class HistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final visits = ref.watch(visitsProvider);
+    final visits = ref.watch(recentCasesProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.savedCases),
@@ -44,7 +46,7 @@ class HistoryScreen extends ConsumerWidget {
         data: (items) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
-            _HistoryOverview(visits: items),
+            _HistoryOverview(cases: items),
             const SizedBox(height: 22),
             if (items.isEmpty) const _EmptyHistory(),
             if (items.isNotEmpty) ...[
@@ -54,9 +56,9 @@ class HistoryScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               ...items.map(
-                (visit) => Padding(
+                (summary) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: _HistoryCaseCard(visit: visit),
+                  child: _HistoryCaseCard(summary: summary),
                 ),
               ),
             ],
@@ -107,19 +109,19 @@ class _HistoryConnectivity extends StatelessWidget {
 }
 
 class _HistoryOverview extends StatelessWidget {
-  const _HistoryOverview({required this.visits});
+  const _HistoryOverview({required this.cases});
 
-  final List<Visit> visits;
+  final List<CaseSummary> cases;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final urgent = visits.where((visit) {
-      final flag = visit.result?.flag;
-      return flag == TriageFlag.red || flag == TriageFlag.yellow;
+    final urgent = cases.where((summary) {
+      final band = summary.band;
+      return band == TriageBand.red || band == TriageBand.yellow;
     }).length;
-    final routine = visits
-        .where((visit) => visit.result?.flag == TriageFlag.green)
+    final routine = cases
+        .where((summary) => summary.band == TriageBand.green)
         .length;
 
     return Container(
@@ -151,7 +153,7 @@ class _HistoryOverview extends StatelessWidget {
           const SizedBox(height: 18),
           Row(
             children: [
-              _SummaryMetric(value: '${visits.length}', label: l10n.savedCount),
+              _SummaryMetric(value: '${cases.length}', label: l10n.savedCount),
               const SizedBox(width: 10),
               _SummaryMetric(value: '$urgent', label: l10n.reviewCount),
               const SizedBox(width: 10),
@@ -204,22 +206,26 @@ class _SummaryMetric extends StatelessWidget {
 }
 
 class _HistoryCaseCard extends StatelessWidget {
-  const _HistoryCaseCard({required this.visit});
+  const _HistoryCaseCard({required this.summary});
 
-  final Visit visit;
+  final CaseSummary summary;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final result = visit.result;
-    final flag = result?.flag ?? TriageFlag.needsMoreInfo;
-    final color = _flagColor(flag);
+    final band = summary.band;
+    final color = _bandColor(band);
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: () => Navigator.of(
           context,
-        ).push(MaterialPageRoute(builder: (_) => ResultScreen(visit: visit))),
+        ).push(MaterialPageRoute(
+          builder: (_) => SavedCaseScreen(
+            record: summary.record,
+            patientLabel: summary.displayLabel,
+          ),
+        )),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -227,14 +233,14 @@ class _HistoryCaseCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _FlagBadge(flag: flag, color: color),
+                  _BandBadge(band: band, color: color),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          visit.patient.name,
+                          summary.displayLabel,
                           style: const TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
@@ -243,7 +249,7 @@ class _HistoryCaseCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          '${_ageLabel(l10n, visit.patient.ageMonths)} · ${_formatDate(visit.createdAt)}',
+                          '${_ageLabel(l10n, summary.ageMonths)} · ${_formatDate(summary.createdAt)}',
                           style: const TextStyle(color: Colors.black54),
                         ),
                       ],
@@ -266,7 +272,9 @@ class _HistoryCaseCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        result?.reason ?? l10n.savingLocally,
+                        summary.primaryReason.isEmpty
+                            ? l10n.savingLocally
+                            : summary.primaryReason,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 15, height: 1.3),
@@ -282,19 +290,19 @@ class _HistoryCaseCard extends StatelessWidget {
                 children: [
                   _DetailChip(
                     icon: Icons.thermostat_rounded,
-                    label: visit.vitals.temperature == null
+                    label: _vital(summary, FieldPaths.temperatureC) == null
                         ? '${l10n.temperature} —'
-                        : '${visit.vitals.temperature!.toStringAsFixed(1)}°C',
+                        : '${_vital(summary, FieldPaths.temperatureC)}°C',
                   ),
                   _DetailChip(
                     icon: Icons.air_rounded,
                     label:
-                        '${visit.vitals.respiratoryRate ?? '—'} ${l10n.breathsMinute}',
+                        '${_vital(summary, FieldPaths.respiratoryRate) ?? '—'} ${l10n.breathsMinute}',
                   ),
                   _DetailChip(
                     icon: Icons.straighten_rounded,
                     label:
-                        '${visit.vitals.muac?.toStringAsFixed(1) ?? '—'} cm ${l10n.muac}',
+                        '${_vital(summary, FieldPaths.muacMm) ?? '—'} mm ${l10n.muac}',
                   ),
                 ],
               ),
@@ -325,18 +333,25 @@ class _HistoryCaseCard extends StatelessWidget {
   static String _formatDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 
-  static Color _flagColor(TriageFlag flag) => switch (flag) {
-    TriageFlag.red => AppTheme.red,
-    TriageFlag.yellow || TriageFlag.needsMoreInfo => AppTheme.yellow,
-    TriageFlag.green => AppTheme.green,
-    TriageFlag.outOfScope => AppTheme.navy,
+  /// Reads a measured vital for the summary row, or null when it was never
+  /// measured — which the row renders as an em dash rather than a zero.
+  static Object? _vital(CaseSummary summary, String path) {
+    final value = summary.record.document.fields[path];
+    return value != null && value.isKnown ? value.value : null;
+  }
+
+  static Color _bandColor(TriageBand band) => switch (band) {
+    TriageBand.red => AppTheme.red,
+    TriageBand.yellow || TriageBand.needsMoreInfo => AppTheme.yellow,
+    TriageBand.green => AppTheme.green,
+    TriageBand.outOfScope => AppTheme.navy,
   };
 }
 
-class _FlagBadge extends StatelessWidget {
-  const _FlagBadge({required this.flag, required this.color});
+class _BandBadge extends StatelessWidget {
+  const _BandBadge({required this.band, required this.color});
 
-  final TriageFlag flag;
+  final TriageBand band;
   final Color color;
 
   @override

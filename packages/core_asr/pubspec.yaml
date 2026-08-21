@@ -1,0 +1,12 @@
+name: core_asr
+description: Speech-recognition abstraction and confidence policy for Setu (architecture.md §8).
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.1
+
+dependencies: {}
+
+dev_dependencies:
+  test: ^1.26.2

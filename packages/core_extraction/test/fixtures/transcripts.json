@@ -1,0 +1,1484 @@
+{
+  "fixture_version": "1.0.0",
+  "cases": [
+    {
+      "id": "HI-01",
+      "language": "hi",
+      "transcript": "बच्चे को तीन दिन से बुखार है",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 3
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-02",
+      "language": "hi",
+      "transcript": "बुखार है",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-03",
+      "language": "hi",
+      "transcript": "बुखार नहीं है",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-04",
+      "language": "hi",
+      "transcript": "बच्चे को बुखार नहीं",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-05",
+      "language": "hi",
+      "transcript": "दो दिन से खांसी है",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 2
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-06",
+      "language": "hi",
+      "transcript": "खांसी नहीं है",
+      "expect": {
+        "cough": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-07",
+      "language": "hi",
+      "transcript": "खांसी है और बुखार भी है",
+      "expect": {
+        "cough": {
+          "value": "YES"
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-08",
+      "language": "hi",
+      "transcript": "खांसी है लेकिन बुखार नहीं",
+      "expect": {
+        "cough": {
+          "value": "YES"
+        },
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-09",
+      "language": "hi",
+      "transcript": "दस्त लग गए हैं",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-10",
+      "language": "hi",
+      "transcript": "पांच दिन से दस्त",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES",
+          "duration_days": 5
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-11",
+      "language": "hi",
+      "transcript": "दस्त नहीं",
+      "expect": {
+        "diarrhoea": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-12",
+      "language": "hi",
+      "transcript": "मल में खून आ रहा है",
+      "expect": {
+        "blood_in_stool": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-13",
+      "language": "hi",
+      "transcript": "मल में खून नहीं",
+      "expect": {
+        "blood_in_stool": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-14",
+      "language": "hi",
+      "transcript": "उल्टी हो रही है",
+      "expect": {
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-15",
+      "language": "hi",
+      "transcript": "उल्टी नहीं हो रही",
+      "expect": {
+        "vomiting": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-16",
+      "language": "hi",
+      "transcript": "सब कुछ उल्टी कर देता है",
+      "expect": {
+        "vomits_everything": {
+          "value": "YES"
+        },
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": "vomits_everything implies vomiting; both are drafted for confirmation"
+    },
+    {
+      "id": "HI-17",
+      "language": "hi",
+      "transcript": "दौरा पड़ा था",
+      "expect": {
+        "convulsions": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-18",
+      "language": "hi",
+      "transcript": "दौरे नहीं पड़े",
+      "expect": {
+        "convulsions": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-19",
+      "language": "hi",
+      "transcript": "बच्चा दूध नहीं पी रहा",
+      "expect": {
+        "unable_to_drink": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-20",
+      "language": "hi",
+      "transcript": "बच्चा बहुत सुस्त है",
+      "expect": {
+        "lethargy": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-21",
+      "language": "hi",
+      "transcript": "बच्चा सुस्त नहीं है",
+      "expect": {
+        "lethargy": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-22",
+      "language": "hi",
+      "transcript": "सांस तेज चल रही है",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-23",
+      "language": "hi",
+      "transcript": "सांस फूल रही है",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-24",
+      "language": "hi",
+      "transcript": "एक हफ्ता से बुखार",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 7
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-25",
+      "language": "hi",
+      "transcript": "दो हफ्ते से खांसी है",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 14
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-26",
+      "language": "hi",
+      "transcript": "चार घंटे से उल्टी",
+      "expect": {
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-27",
+      "language": "hi",
+      "transcript": "सात दिन से दस्त और बुखार",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES",
+          "duration_days": 7
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-28",
+      "language": "hi",
+      "transcript": "तेज बुखार है, खांसी भी है",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        },
+        "cough": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-29",
+      "language": "hi",
+      "transcript": "बुखार नहीं, दस्त हैं",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        },
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-30",
+      "language": "hi",
+      "transcript": "दस्त नहीं, बुखार है",
+      "expect": {
+        "diarrhoea": {
+          "value": "NO"
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-31",
+      "language": "hi",
+      "transcript": "१० दिन से खांसी",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 10
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-32",
+      "language": "hi",
+      "transcript": "३ दिन से बुखार है",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 3
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-33",
+      "language": "hi",
+      "transcript": "बच्चा बेहोश है",
+      "expect": {
+        "lethargy": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-34",
+      "language": "hi",
+      "transcript": "कुछ नहीं पी रहा",
+      "expect": {
+        "unable_to_drink": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-35",
+      "language": "hi",
+      "transcript": "शरीर गरम है",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-36",
+      "language": "hi",
+      "transcript": "पेट खराब है",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-37",
+      "language": "hi",
+      "transcript": "झटके आए थे",
+      "expect": {
+        "convulsions": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-38",
+      "language": "hi",
+      "transcript": "साँस लेने में तकलीफ है",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-39",
+      "language": "hi",
+      "transcript": "पंद्रह दिन से खांसी है",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 15
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-40",
+      "language": "hi",
+      "transcript": "बुखार है और उल्टी भी",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        },
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-41",
+      "language": "hi",
+      "transcript": "कोई दौरा नहीं",
+      "expect": {
+        "convulsions": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "HI-42",
+      "language": "hi",
+      "transcript": "बच्चे को कुछ नहीं है",
+      "expect": {},
+      "note": ""
+    },
+    {
+      "id": "MR-01",
+      "language": "mr",
+      "transcript": "मुलाला तीन दिवसांपासून ताप आहे",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 3
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-02",
+      "language": "mr",
+      "transcript": "ताप आहे",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-03",
+      "language": "mr",
+      "transcript": "ताप नाही",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-04",
+      "language": "mr",
+      "transcript": "मुलाला ताप नाही",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-05",
+      "language": "mr",
+      "transcript": "दोन दिवसांपासून खोकला आहे",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 2
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-06",
+      "language": "mr",
+      "transcript": "खोकला नाही",
+      "expect": {
+        "cough": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-07",
+      "language": "mr",
+      "transcript": "खोकला आहे आणि ताप आहे",
+      "expect": {
+        "cough": {
+          "value": "YES"
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-08",
+      "language": "mr",
+      "transcript": "जुलाब नाही",
+      "expect": {
+        "diarrhoea": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-09",
+      "language": "mr",
+      "transcript": "जुलाब होत आहेत",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-10",
+      "language": "mr",
+      "transcript": "पाच दिवसांपासून जुलाब",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES",
+          "duration_days": 5
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-11",
+      "language": "mr",
+      "transcript": "शौचात रक्त आहे",
+      "expect": {
+        "blood_in_stool": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-12",
+      "language": "mr",
+      "transcript": "शौचात रक्त नाही",
+      "expect": {
+        "blood_in_stool": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-13",
+      "language": "mr",
+      "transcript": "उलटी होते",
+      "expect": {
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-14",
+      "language": "mr",
+      "transcript": "उलटी नाही",
+      "expect": {
+        "vomiting": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-15",
+      "language": "mr",
+      "transcript": "सर्व उलटी होते",
+      "expect": {
+        "vomits_everything": {
+          "value": "YES"
+        },
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": "vomits_everything implies vomiting; both are drafted for confirmation"
+    },
+    {
+      "id": "MR-16",
+      "language": "mr",
+      "transcript": "आकडी आली होती",
+      "expect": {
+        "convulsions": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-17",
+      "language": "mr",
+      "transcript": "आकडी नाही",
+      "expect": {
+        "convulsions": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-18",
+      "language": "mr",
+      "transcript": "मूल दूध पीत नाही",
+      "expect": {
+        "unable_to_drink": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-19",
+      "language": "mr",
+      "transcript": "मूल खूप सुस्त आहे",
+      "expect": {
+        "lethargy": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-20",
+      "language": "mr",
+      "transcript": "सुस्त नाही",
+      "expect": {
+        "lethargy": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-21",
+      "language": "mr",
+      "transcript": "जलद श्वास घेत आहे",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-22",
+      "language": "mr",
+      "transcript": "धाप लागते",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-23",
+      "language": "mr",
+      "transcript": "एक आठवडा ताप आहे",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 7
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-24",
+      "language": "mr",
+      "transcript": "दोन आठवडे खोकला आहे",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 14
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-25",
+      "language": "mr",
+      "transcript": "सात दिवसांपासून जुलाब आणि ताप",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES",
+          "duration_days": 7
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-26",
+      "language": "mr",
+      "transcript": "ताप नाही, जुलाब आहेत",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        },
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-27",
+      "language": "mr",
+      "transcript": "जुलाब नाही, ताप आहे",
+      "expect": {
+        "diarrhoea": {
+          "value": "NO"
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-28",
+      "language": "mr",
+      "transcript": "१० दिवस खोकला",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 10
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-29",
+      "language": "mr",
+      "transcript": "३ दिवसांपासून ताप",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 3
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-30",
+      "language": "mr",
+      "transcript": "मूल बेशुद्ध आहे",
+      "expect": {
+        "lethargy": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-31",
+      "language": "mr",
+      "transcript": "अंग गरम आहे",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-32",
+      "language": "mr",
+      "transcript": "पातळ शौच होते",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-33",
+      "language": "mr",
+      "transcript": "झटके आले",
+      "expect": {
+        "convulsions": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-34",
+      "language": "mr",
+      "transcript": "श्वास घेण्यास त्रास होतो",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-35",
+      "language": "mr",
+      "transcript": "पंधरा दिवस खोकला आहे",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 15
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-36",
+      "language": "mr",
+      "transcript": "ताप आहे आणि उलटी होते",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        },
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-37",
+      "language": "mr",
+      "transcript": "काही पीत नाही",
+      "expect": {
+        "unable_to_drink": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-38",
+      "language": "mr",
+      "transcript": "चार तास उलटी",
+      "expect": {
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-39",
+      "language": "mr",
+      "transcript": "मुलाला काहीही नाही",
+      "expect": {},
+      "note": ""
+    },
+    {
+      "id": "MR-40",
+      "language": "mr",
+      "transcript": "खोकला आहे पण ताप नाही",
+      "expect": {
+        "cough": {
+          "value": "YES"
+        },
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-41",
+      "language": "mr",
+      "transcript": "ओकारी होते",
+      "expect": {
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "MR-42",
+      "language": "mr",
+      "transcript": "हगवण लागली आहे",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-01",
+      "language": "en",
+      "transcript": "the child has fever for three days",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 3
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-02",
+      "language": "en",
+      "transcript": "fever",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-03",
+      "language": "en",
+      "transcript": "no fever",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-04",
+      "language": "en",
+      "transcript": "there is no fever",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-05",
+      "language": "en",
+      "transcript": "cough for two days",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 2
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-06",
+      "language": "en",
+      "transcript": "no cough",
+      "expect": {
+        "cough": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-07",
+      "language": "en",
+      "transcript": "cough and fever",
+      "expect": {
+        "cough": {
+          "value": "YES"
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-08",
+      "language": "en",
+      "transcript": "loose motions since five days",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES",
+          "duration_days": 5
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-09",
+      "language": "en",
+      "transcript": "no diarrhoea",
+      "expect": {
+        "diarrhoea": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-10",
+      "language": "en",
+      "transcript": "blood in stool",
+      "expect": {
+        "blood_in_stool": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-11",
+      "language": "en",
+      "transcript": "no blood in stool",
+      "expect": {
+        "blood_in_stool": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-12",
+      "language": "en",
+      "transcript": "vomiting since morning",
+      "expect": {
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-13",
+      "language": "en",
+      "transcript": "not vomiting",
+      "expect": {
+        "vomiting": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-14",
+      "language": "en",
+      "transcript": "vomits everything",
+      "expect": {
+        "vomits_everything": {
+          "value": "YES"
+        },
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": "vomits_everything implies vomiting; both are drafted for confirmation"
+    },
+    {
+      "id": "EN-15",
+      "language": "en",
+      "transcript": "had a seizure",
+      "expect": {
+        "convulsions": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-16",
+      "language": "en",
+      "transcript": "no seizures",
+      "expect": {
+        "convulsions": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-17",
+      "language": "en",
+      "transcript": "not drinking anything",
+      "expect": {
+        "unable_to_drink": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-18",
+      "language": "en",
+      "transcript": "child is very sleepy",
+      "expect": {
+        "lethargy": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-19",
+      "language": "en",
+      "transcript": "not lethargic",
+      "expect": {
+        "lethargy": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-20",
+      "language": "en",
+      "transcript": "fast breathing",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-21",
+      "language": "en",
+      "transcript": "breathing fast since yesterday",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-22",
+      "language": "en",
+      "transcript": "fever for one week",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 7
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-23",
+      "language": "en",
+      "transcript": "cough for two weeks",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 14
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-24",
+      "language": "en",
+      "transcript": "diarrhoea for seven days and fever",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES",
+          "duration_days": 7
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-25",
+      "language": "en",
+      "transcript": "no fever, but loose motions",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        },
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-26",
+      "language": "en",
+      "transcript": "no diarrhoea, fever is there",
+      "expect": {
+        "diarrhoea": {
+          "value": "NO"
+        },
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-27",
+      "language": "en",
+      "transcript": "cough for 10 days",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 10
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-28",
+      "language": "en",
+      "transcript": "fever 3 days",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 3
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-29",
+      "language": "en",
+      "transcript": "child is unconscious",
+      "expect": {
+        "lethargy": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-30",
+      "language": "en",
+      "transcript": "hot body",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-31",
+      "language": "en",
+      "transcript": "watery stools",
+      "expect": {
+        "diarrhoea": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-32",
+      "language": "en",
+      "transcript": "fits",
+      "expect": {
+        "convulsions": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-33",
+      "language": "en",
+      "transcript": "trouble breathing",
+      "expect": {
+        "fast_breathing": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-34",
+      "language": "en",
+      "transcript": "cough for fifteen days",
+      "expect": {
+        "cough": {
+          "value": "YES",
+          "duration_days": 15
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-35",
+      "language": "en",
+      "transcript": "fever and vomiting",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        },
+        "vomiting": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-36",
+      "language": "en",
+      "transcript": "nothing wrong with the child",
+      "expect": {},
+      "note": ""
+    },
+    {
+      "id": "EN-37",
+      "language": "en",
+      "transcript": "baby ko fever hai",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-38",
+      "language": "en",
+      "transcript": "बच्चे को cough है",
+      "expect": {
+        "cough": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-39",
+      "language": "en",
+      "transcript": "मुलाला fever आहे",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-40",
+      "language": "en",
+      "transcript": "no बुखार",
+      "expect": {
+        "fever": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-41",
+      "language": "en",
+      "transcript": "loose motion नहीं",
+      "expect": {
+        "diarrhoea": {
+          "value": "NO"
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-42",
+      "language": "en",
+      "transcript": "three दिन से fever",
+      "expect": {
+        "fever": {
+          "value": "YES",
+          "duration_days": 3
+        }
+      },
+      "note": ""
+    },
+    {
+      "id": "EN-43",
+      "language": "en",
+      "transcript": "ताप आहे and cough भी",
+      "expect": {
+        "fever": {
+          "value": "YES"
+        },
+        "cough": {
+          "value": "YES"
+        }
+      },
+      "note": ""
+    }
+  ]
+}
