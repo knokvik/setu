@@ -43,6 +43,7 @@ class QueuePage extends ConsumerWidget {
       ),
       body: Column(
         children: [
+          const _ReportsStrip(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Row(
@@ -89,6 +90,88 @@ class QueuePage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Feature 35 — counts by flag, with unreviewed REDs called out.
+class _ReportsStrip extends ConsumerWidget {
+  const _ReportsStrip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(statsProvider).valueOrNull;
+    if (stats == null) return const SizedBox(height: 8);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Row(
+        children: [
+          _Metric(
+            label: 'Unreviewed RED',
+            value: '${stats.unreviewedRed}',
+            colour: stats.unreviewedRed > 0 ? BandTheme.red : BandTheme.green,
+            emphasise: stats.unreviewedRed > 0,
+          ),
+          _Metric(
+            label: 'RED total',
+            value: '${stats.byBand['RED']?.total ?? 0}',
+            colour: BandTheme.red,
+          ),
+          _Metric(
+            label: 'YELLOW',
+            value: '${stats.byBand['YELLOW']?.total ?? 0}',
+            colour: BandTheme.yellow,
+          ),
+          _Metric(
+            label: 'GREEN',
+            value: '${stats.byBand['GREEN']?.total ?? 0}',
+            colour: BandTheme.green,
+          ),
+          _Metric(label: 'Pending review', value: '${stats.unreviewed}', colour: BandTheme.navy),
+          _Metric(label: 'All cases', value: '${stats.total}', colour: BandTheme.navy),
+        ],
+      ),
+    );
+  }
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({
+    required this.label,
+    required this.value,
+    required this.colour,
+    this.emphasise = false,
+  });
+
+  final String label;
+  final String value;
+  final Color colour;
+  final bool emphasise;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Card(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: emphasise ? Border.all(color: colour, width: 2) : null,
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w900,
+                color: colour,
+              ),
+            ),
+            Text(label, style: const TextStyle(fontSize: 13, color: Colors.black54)),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _QueueError extends StatelessWidget {

@@ -61,6 +61,13 @@ final queueProvider = FutureProvider.autoDispose<({List<CaseSummary> items, int 
   return ref.watch(apiProvider).listCases(band: filter.band, status: filter.status);
 });
 
+final statsProvider = FutureProvider.autoDispose<CaseStats>((ref) {
+  ref.watch(sessionProvider);
+  // Recomputed whenever the queue changes, so a review updates the strip.
+  ref.watch(queueProvider);
+  return ref.watch(apiProvider).stats();
+});
+
 final caseDetailProvider =
     FutureProvider.autoDispose.family<CaseDetail, String>((ref, id) {
   ref.watch(sessionProvider);

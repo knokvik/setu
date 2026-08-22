@@ -21,6 +21,7 @@ class CasesApi {
 
   Router get router => Router()
     ..get('/', _list)
+    ..get('/stats', _stats)
     ..get('/<id>', _detail)
     ..post('/<id>/review', _review);
 
@@ -50,6 +51,31 @@ class CasesApi {
       'total': await repository.countCases(band: band, reviewed: reviewed),
       'page': page,
       'page_size': pageSize,
+    });
+  }
+
+  /// §6a / feature 35 — counts by band and review state.
+  ///
+  /// The number that matters operationally is unreviewed REDs: children flagged
+  /// urgent whom nobody has looked at yet.
+  Future<Response> _stats(Request request) async {
+    final claims = _requireReviewer(request);
+    if (claims is Response) return claims;
+
+    final byBand = <String, JsonMap>{};
+    for (final band in const ['RED', 'YELLOW', 'GREEN']) {
+      byBand[band] = {
+        'total': await repository.countCases(band: band),
+        'unreviewed': await repository.countCases(band: band, reviewed: false),
+      };
+    }
+
+    return _json({
+      'total': await repository.countCases(),
+      'unreviewed': await repository.countCases(reviewed: false),
+      'reviewed': await repository.countCases(reviewed: true),
+      'by_band': byBand,
+      'generated_at': _clock().toIso8601String(),
     });
   }
 

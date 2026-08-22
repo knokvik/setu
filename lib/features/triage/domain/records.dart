@@ -82,6 +82,8 @@ class PatientRecord {
     this.caregiverContact,
     this.serverId,
     this.syncState = SyncState.pending,
+    this.abhaId,
+    this.abhaConsentAt,
   });
 
   final String id;
@@ -96,6 +98,15 @@ class PatientRecord {
   final DateTime updatedAt;
   final String? serverId;
   final SyncState syncState;
+
+  /// Optional ABHA identity. Only usable when [abhaConsentAt] is set.
+  final String? abhaId;
+  final DateTime? abhaConsentAt;
+
+  /// Consent is the gate, not the presence of a number. An id recorded without
+  /// a recorded consent is treated as absent everywhere it would be shown,
+  /// shared or synced.
+  bool get hasUsableAbha => abhaId != null && abhaId!.isNotEmpty && abhaConsentAt != null;
 
   /// SI-6 — the engine refuses these ages, so the UI must route them away
   /// before an assessment is ever started.
@@ -114,6 +125,8 @@ class PatientRecord {
     DateTime? updatedAt,
     String? serverId,
     SyncState? syncState,
+    String? abhaId,
+    DateTime? abhaConsentAt,
   }) => PatientRecord(
     id: id,
     localCode: localCode,
@@ -127,6 +140,8 @@ class PatientRecord {
     updatedAt: updatedAt ?? this.updatedAt,
     serverId: serverId ?? this.serverId,
     syncState: syncState ?? this.syncState,
+    abhaId: abhaId ?? this.abhaId,
+    abhaConsentAt: abhaConsentAt ?? this.abhaConsentAt,
   );
 
   JsonMap toJson() => {
@@ -140,6 +155,9 @@ class PatientRecord {
     'caregiver_contact': caregiverContact,
     'created_at': createdAt.toIso8601String(),
     'updated_at': updatedAt.toIso8601String(),
+    // Only travels when consent was recorded.
+    'abha_id': hasUsableAbha ? abhaId : null,
+    'abha_consent_at': abhaConsentAt?.toIso8601String(),
   };
 }
 

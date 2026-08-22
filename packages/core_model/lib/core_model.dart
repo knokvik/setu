@@ -9,3 +9,4 @@ export 'src/sourced_value.dart';
 export 'src/clinical_assessment.dart';
 export 'src/triage_result.dart';
 export 'src/assessment_document.dart';
+export 'src/abha_id.dart';

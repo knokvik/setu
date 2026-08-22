@@ -45,6 +45,10 @@ dependencies:
   path: ^1.9.1
   crypto: ^3.0.7
   uuid: ^4.5.1
+
+  # Priority 2 — QR on the offline referral ticket
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^5.2.3
   intl: ^0.20.2
   shared_preferences: ^2.5.3
   core_triage:

@@ -713,6 +713,74 @@ void main() {
     });
   });
 
+  group('feature 35 — basic reports', () {
+    late String doctorToken;
+
+    setUp(() {
+      repository.seedWorker(WorkerAccount(
+        id: 'doctor-1', code: 'D-1', name: 'Dr Rao',
+        role: WorkerRole.pediatrician, passwordHash: hasher.hash('x'),
+      ));
+      doctorToken = jwt.issue(JwtClaims(
+        subject: 'doctor-1', role: WorkerRole.pediatrician, deviceId: 'clinic-pc',
+        issuedAt: _now, expiresAt: _now.add(const Duration(minutes: 15)),
+      ));
+    });
+
+    Future<void> seed(String id, String band) => repository.upsertAssessment(StoredAssessment(
+      id: id, patientId: 'patient-1', workerId: 'worker-1', deviceId: 'device-1',
+      payload: _assessmentPayload(id: id), triage: _triage(band: band),
+      referralText: '', band: band, createdAtDevice: _now, receivedAt: _now,
+    ));
+
+    Future<Map<String, dynamic>> stats() async {
+      final response = await Future<Response>.value(handler(Request(
+        'GET',
+        Uri.parse('http://localhost/api/v1/cases/stats'),
+        headers: {'authorization': 'Bearer $doctorToken'},
+      )));
+      expect(response.statusCode, 200);
+      return jsonOf(response);
+    }
+
+    test('counts by band and review state', () async {
+      await seed('r-1', 'RED');
+      await seed('r-2', 'RED');
+      await seed('y-1', 'YELLOW');
+      await seed('g-1', 'GREEN');
+      await post('/api/v1/cases/r-1/review', {'outcome': 'REVIEWED'}, bearer: doctorToken);
+
+      final body = await stats();
+
+      expect(body['total'], 4);
+      expect(body['reviewed'], 1);
+      expect(body['unreviewed'], 3);
+      expect((body['by_band'] as Map)['RED'], {'total': 2, 'unreviewed': 1});
+      expect((body['by_band'] as Map)['GREEN'], {'total': 1, 'unreviewed': 1});
+    });
+
+    test('an empty service reports zeros rather than failing', () async {
+      final body = await stats();
+      expect(body['total'], 0);
+      expect((body['by_band'] as Map)['RED'], {'total': 0, 'unreviewed': 0});
+    });
+
+    test('stats is not readable by an ASHA', () async {
+      final response = await Future<Response>.value(handler(Request(
+        'GET',
+        Uri.parse('http://localhost/api/v1/cases/stats'),
+        headers: {'authorization': 'Bearer $token'},
+      )));
+      expect(response.statusCode, 403);
+    });
+
+    test('the stats route is not shadowed by the case-detail wildcard', () async {
+      await seed('r-1', 'RED');
+      // If `/<id>` matched first, this would 404 for a case named "stats".
+      expect((await stats())['total'], 1);
+    });
+  });
+
   group('§6a.3 case detail', () {
     late String doctorToken;
 

@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:core_referral/core_referral.dart';
 import 'package:core_triage/core_triage.dart';
 import 'package:drift/drift.dart';
 
@@ -11,6 +13,7 @@ import 'setu_database.dart';
 class DriftClinicalStore implements ClinicalStore {
   DriftClinicalStore(this.database)
     : patients = _PatientRepository(database),
+      tickets = _TicketRepository(database),
       assessments = _AssessmentRepository(database),
       outbox = _OutboxRepository(database),
       followups = _FollowupRepository(database),
@@ -20,6 +23,8 @@ class DriftClinicalStore implements ClinicalStore {
 
   @override
   final PatientRepository patients;
+  @override
+  final TicketRepository tickets;
   @override
   final AssessmentRepository assessments;
   @override
@@ -37,6 +42,125 @@ class DriftClinicalStore implements ClinicalStore {
 
 int _epoch(DateTime time) => time.toUtc().millisecondsSinceEpoch;
 DateTime _time(int epoch) => DateTime.fromMillisecondsSinceEpoch(epoch, isUtc: true).toLocal();
+
+class _TicketRepository implements TicketRepository {
+  _TicketRepository(this._db);
+
+  final SetuDatabase _db;
+  final Random _random = Random.secure();
+
+  @override
+  Future<ReferralTicket> issueFor({
+    required AssessmentRecord assessment,
+    required PatientRecord patient,
+  }) async {
+    // Idempotent by assessment: tapping "issue" twice must not produce two
+    // codes for one child, and a retry after a crash must reuse the first.
+    final existing = await findByAssessment(assessment.id);
+    if (existing != null) return existing;
+
+    final ticket = ReferralTicket(
+      ticketId: _uuid(),
+      shortCode: await _uniqueShortCode(),
+      assessmentId: assessment.id,
+      patientId: patient.id,
+      band: assessment.band,
+      issuedAt: DateTime.now(),
+      patientLocalCode: patient.localCode,
+      ageMonths: patient.ageMonths,
+      sex: patient.sex,
+      primaryRuleId: assessment.result.firedRules.isEmpty
+          ? null
+          : assessment.result.firedRules.first.ruleId,
+    );
+
+    await _db.into(_db.referralTickets).insert(_toCompanion(ticket));
+    return ticket;
+  }
+
+  /// Retries on collision rather than trusting randomness: the unique index is
+  /// the authority, and a duplicated code handed to two families is worse than
+  /// a millisecond of extra work.
+  Future<String> _uniqueShortCode() async {
+    for (var attempt = 0; attempt < 20; attempt++) {
+      final candidate = TicketShortCode.generate(random: _random);
+      final clash = await (_db.select(_db.referralTickets)
+            ..where((table) => table.shortCode.equals(candidate)))
+          .getSingleOrNull();
+      if (clash == null) return candidate;
+    }
+    throw StateError('Could not allocate an unused ticket code after 20 attempts.');
+  }
+
+  @override
+  Future<ReferralTicket?> findByAssessment(String assessmentId) async {
+    final row = await (_db.select(_db.referralTickets)
+          ..where((table) => table.assessmentId.equals(assessmentId)))
+        .getSingleOrNull();
+    return row == null ? null : _toTicket(row);
+  }
+
+  @override
+  Future<ReferralTicket?> findByShortCode(String shortCode) async {
+    final normalised = TicketShortCode.format(TicketShortCode.normalise(shortCode));
+    final row = await (_db.select(_db.referralTickets)
+          ..where((table) => table.shortCode.equals(normalised)))
+        .getSingleOrNull();
+    return row == null ? null : _toTicket(row);
+  }
+
+  @override
+  Stream<List<ReferralTicket>> watchRecent({int limit = 50}) =>
+      (_db.select(_db.referralTickets)
+            ..orderBy([(table) => OrderingTerm.desc(table.issuedAt)])
+            ..limit(limit))
+          .watch()
+          .map((rows) => rows.map(_toTicket).toList(growable: false));
+
+  @override
+  Future<void> updateStatus({required String ticketId, required TicketStatus status}) =>
+      (_db.update(_db.referralTickets)..where((table) => table.id.equals(ticketId)))
+          .write(ReferralTicketsCompanion(status: Value(status.wireName)));
+
+  ReferralTicketsCompanion _toCompanion(ReferralTicket ticket) =>
+      ReferralTicketsCompanion.insert(
+        id: ticket.ticketId,
+        shortCode: ticket.shortCode,
+        assessmentId: ticket.assessmentId,
+        patientId: ticket.patientId,
+        band: ticket.band.wireName,
+        issuedAt: _epoch(ticket.issuedAt),
+        patientLocalCode: Value(ticket.patientLocalCode),
+        ageMonths: Value(ticket.ageMonths),
+        sex: Value(ticket.sex.wireName),
+        primaryRuleId: Value(ticket.primaryRuleId),
+        status: Value(ticket.status.wireName),
+      );
+
+  static ReferralTicket _toTicket(TicketRow row) => ReferralTicket(
+    ticketId: row.id,
+    shortCode: row.shortCode,
+    assessmentId: row.assessmentId,
+    patientId: row.patientId,
+    band: TriageBandX.fromWire(row.band),
+    issuedAt: _time(row.issuedAt),
+    patientLocalCode: row.patientLocalCode,
+    ageMonths: row.ageMonths,
+    sex: PatientSexX.fromWire(row.sex),
+    primaryRuleId: row.primaryRuleId,
+    status: TicketStatusX.fromWire(row.status),
+  );
+
+  static String _uuid() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}'
+        '-${hex.substring(16, 20)}-${hex.substring(20)}';
+  }
+}
 
 class _PatientRepository implements PatientRepository {
   _PatientRepository(this._db);
@@ -70,8 +194,29 @@ class _PatientRepository implements PatientRepository {
       updatedAt: _epoch(patient.updatedAt),
       serverId: Value(patient.serverId),
       syncState: Value(patient.syncState.wireName),
+      abhaId: Value(patient.abhaId),
+      abhaConsentAt: Value(
+        patient.abhaConsentAt == null ? null : _epoch(patient.abhaConsentAt!),
+      ),
     ),
   );
+
+  @override
+  Stream<List<PatientRecord>> search(String query) {
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) return watchPatients();
+
+    return watchPatients().map(
+      (patients) => patients.where((patient) {
+        final haystack = [
+          patient.name ?? '',
+          patient.localCode,
+          patient.village ?? '',
+        ].join(' ').toLowerCase();
+        return haystack.contains(needle);
+      }).toList(growable: false),
+    );
+  }
 
   @override
   Future<String> nextLocalCode() async {
@@ -119,6 +264,8 @@ class _PatientRepository implements PatientRepository {
     updatedAt: _time(row.updatedAt),
     serverId: row.serverId,
     syncState: SyncStateX.fromWire(row.syncState),
+    abhaId: row.abhaId,
+    abhaConsentAt: row.abhaConsentAt == null ? null : _time(row.abhaConsentAt!),
   );
 }
 

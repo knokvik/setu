@@ -807,4 +807,95 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get enterPassword => 'तुमचा पासवर्ड नोंदवा';
+
+  @override
+  String get ticketTitle => 'रेफरल तिकीट';
+
+  @override
+  String get ticketSubtitle => 'हे PHC मध्ये दाखवा. हे इंटरनेटशिवाय चालते.';
+
+  @override
+  String get ticketCode => 'तिकीट कोड';
+
+  @override
+  String get ticketScanHint =>
+      'PHC हा कोड स्कॅन करू शकते, किंवा वरील तिकीट कोड टाइप करू शकते.';
+
+  @override
+  String ticketIssuedAt(String when) {
+    return 'जारी $when';
+  }
+
+  @override
+  String get ticketShare => 'तिकीट सामायिक करा';
+
+  @override
+  String get ticketDone => 'झाले';
+
+  @override
+  String get ticketNoIdentity => 'कोडमध्ये नाव किंवा फोन नंबर नाही.';
+
+  @override
+  String get abhaOptional => 'ABHA क्रमांक किंवा पत्ता (ऐच्छिक)';
+
+  @override
+  String get abhaConsent => 'काळजीवाहक हा ABHA आयडी नोंदवण्यास संमती देतात';
+
+  @override
+  String get abhaConsentRequired =>
+      'ABHA आयडी जतन करण्यापूर्वी संमती नोंदवा, किंवा फील्ड रिकामे करा.';
+
+  @override
+  String get abhaLooksLikeAadhaar =>
+      'हा आधार क्रमांक वाटतो. Setu कधीही आधार साठवत नाही.';
+
+  @override
+  String get abhaInvalid =>
+      '१४ अंकी ABHA क्रमांक किंवा name@abdm सारखा पत्ता नोंदवा.';
+
+  @override
+  String get confirmChildTitle => 'हे योग्य मूल आहे का?';
+
+  @override
+  String get confirmChildSubtitle => 'सुरू करण्यापूर्वी काळजीवाहकाकडून तपासा.';
+
+  @override
+  String get confirmYes => 'होय, तपासणी सुरू करा';
+
+  @override
+  String get confirmNo => 'नाही, दुसरे निवडा';
+
+  @override
+  String get searchPatients => 'नाव, कोड किंवा गावाने शोधा';
+
+  @override
+  String get noMatches => 'त्या शोधाशी जुळणारे रुग्ण नाहीत.';
+
+  @override
+  String get photoPlaceholder => 'फोटो नाही';
+
+  @override
+  String get scanTicketTitle => 'तिकीट शोधा';
+
+  @override
+  String get scanTicketSubtitle =>
+      'QR स्कॅन करा, किंवा कागदावरील कोड टाइप करा.';
+
+  @override
+  String get scanEnterCode => 'तिकीट कोड';
+
+  @override
+  String get scanFind => 'शोधा';
+
+  @override
+  String get scanInvalidCode => 'हा कोड वैध नाही. अक्षरे तपासा.';
+
+  @override
+  String get scanNotFound => 'या फोनवर त्या कोडचे तिकीट नाही.';
+
+  @override
+  String get scanNotSetuCode => 'हे Setu तिकीट नाही.';
+
+  @override
+  String get scanCameraUnavailable => 'कॅमेरा उपलब्ध नाही — कोड टाइप करा.';
 }

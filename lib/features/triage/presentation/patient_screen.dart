@@ -13,6 +13,7 @@ import '../domain/records.dart';
 import 'basic_info_screen.dart';
 import 'guided_danger_signs_screen.dart';
 import 'out_of_scope_screen.dart';
+import 'patient_confirm_card.dart';
 import 'providers.dart';
 
 class PatientScreen extends ConsumerStatefulWidget {
@@ -32,13 +33,28 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
     });
   }
 
+  /// Priority 3 #17 — confirm the child before anything clinical happens.
+  /// Picking the wrong sibling from a list is easy in a busy household, and
+  /// every downstream record would then belong to the wrong child.
+  void _open(PatientRecord patient) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PatientConfirmCard(
+          patient: patient,
+          onReject: () => Navigator.of(context).pop(),
+          onConfirm: () => _startAssessment(patient),
+        ),
+      ),
+    );
+  }
+
   /// SI-6 — an out-of-scope child is routed away before any assessment starts.
-  Future<void> _open(PatientRecord patient) async {
+  Future<void> _startAssessment(PatientRecord patient) async {
     final session = ref.read(assessmentSessionProvider.notifier);
     final state = await session.selectPatient(patient);
     if (!mounted) return;
 
-    Navigator.of(context).push(
+    Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => state is OutOfScope
             ? OutOfScopeScreen(reason: state.reason, patient: state.patient)
@@ -50,7 +66,8 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final patients = ref.watch(patientsProvider);
+    final patients = ref.watch(patientSearchProvider);
+    final query = ref.watch(patientSearchQueryProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.newPatient),
@@ -75,6 +92,20 @@ class _PatientScreenState extends ConsumerState<PatientScreen> {
                 MaterialPageRoute(builder: (_) => const BasicInfoScreen()),
               ),
             ),
+            const SizedBox(height: 18),
+            // Priority 3 #18 — local search, works with no network.
+            TextField(
+              onChanged: ref.read(patientSearchQueryProvider.notifier).set,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search_rounded),
+                labelText: l10n.searchPatients,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            if (items.isEmpty && query.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              Text(l10n.noMatches, textAlign: TextAlign.center),
+            ],
             if (items.isNotEmpty) ...[
               const SizedBox(height: 26),
               Text(l10n.savedPatients, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -146,6 +177,8 @@ class PatientFormData {
     required this.sex,
     this.village,
     this.caregiverContact,
+    this.abhaId,
+    this.abhaConsentAt,
   });
 
   final String name;
@@ -153,6 +186,8 @@ class PatientFormData {
   final PatientSex sex;
   final String? village;
   final String? caregiverContact;
+  final String? abhaId;
+  final DateTime? abhaConsentAt;
 }
 
 PatientRecord createPatient(PatientFormData data, {required String localCode}) {
@@ -167,5 +202,7 @@ PatientRecord createPatient(PatientFormData data, {required String localCode}) {
     caregiverContact: data.caregiverContact,
     createdAt: now,
     updatedAt: now,
+    abhaId: data.abhaId,
+    abhaConsentAt: data.abhaConsentAt,
   );
 }

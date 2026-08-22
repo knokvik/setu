@@ -84,7 +84,9 @@ class AuthController {
   }) async {
     final api = apiFactory?.call();
     if (api == null) return _emit(const AuthUnconfigured());
-    final registration = api is AuthRegistrationApi ? api : null;
+    // Explicit downcast: type promotion does not survive the conditional's
+    // least-upper-bound, which collapses the intersection back to AuthApi.
+    final registration = api is AuthRegistrationApi ? api as AuthRegistrationApi : null;
     if (registration == null) {
       return _emit(const AuthSignedOut(lastFailure: AuthFailure.serverError));
     }
@@ -106,7 +108,7 @@ class AuthController {
   Future<AuthState> signInWithGoogle({required String idToken}) async {
     final api = apiFactory?.call();
     if (api == null) return _emit(const AuthUnconfigured());
-    final google = api is GoogleAuthApi ? api : null;
+    final google = api is GoogleAuthApi ? api as GoogleAuthApi : null;
     if (google == null || idToken.trim().isEmpty) {
       return _emit(const AuthSignedOut(lastFailure: AuthFailure.googleUnavailable));
     }
@@ -122,9 +124,10 @@ class AuthController {
   Future<void> signOut() async {
     final current = _state;
     final api = apiFactory?.call();
-    if (current is AuthSignedIn && api is AuthLogoutApi) {
+    final logoutApi = api is AuthLogoutApi ? api as AuthLogoutApi : null;
+    if (current is AuthSignedIn && logoutApi != null) {
       try {
-        await api.logout(current.session);
+        await logoutApi.logout(current.session);
       } on AuthException {
         // The local clear below is the security boundary.
       }

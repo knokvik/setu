@@ -7,8 +7,10 @@ import 'package:setu_backend/src/repo/in_memory_repository.dart';
 import 'package:setu_backend/src/repo/postgres_repository.dart';
 import 'package:setu_backend/src/repo/sync_repository.dart';
 import 'package:setu_backend/src/security/jwt.dart';
+import 'package:setu_backend/src/security/password_hasher.dart';
 import 'package:setu_backend/src/server.dart';
 import 'package:shelf/shelf_io.dart' as io;
+import 'package:uuid/uuid.dart';
 
 /// Entry point. Configuration comes from the environment; nothing secret is
 /// ever committed or defaulted.
@@ -50,7 +52,9 @@ Future<SyncRepository> _openRepository() async {
   if (url == null || url.isEmpty) {
     stdout.writeln('DATABASE_URL not set — running with the in-memory repository. '
         'This is for local development only; data is lost on restart.');
-    return InMemorySyncRepository();
+    final repo = InMemorySyncRepository();
+    await _seedDemoAccounts(repo);
+    return repo;
   }
 
   final uri = Uri.parse(url);
@@ -70,4 +74,29 @@ Future<SyncRepository> _openRepository() async {
     ),
   );
   return PostgresSyncRepository(connection);
+}
+
+Future<void> _seedDemoAccounts(InMemorySyncRepository repo) async {
+  final hasher = const PasswordHasher();
+  final phcId = const Uuid().v4();
+
+  repo.workers['doc_1'] = WorkerAccount(
+    id: 'doc_1',
+    code: 'DOC-01',
+    name: 'Dr. Demo',
+    role: WorkerRole.pediatrician,
+    passwordHash: hasher.hash('password123'),
+    phcId: phcId,
+  );
+
+  repo.workers['asha_1'] = WorkerAccount(
+    id: 'asha_1',
+    code: 'W-01',
+    name: 'ASHA Demo',
+    role: WorkerRole.asha,
+    passwordHash: hasher.hash('password123'),
+    phcId: phcId,
+  );
+
+  stdout.writeln('Seeded in-memory demo accounts: DOC-01 and W-01 (password: password123)');
 }

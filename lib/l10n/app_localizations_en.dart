@@ -809,4 +809,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterPassword => 'Enter your password';
+
+  @override
+  String get ticketTitle => 'Referral ticket';
+
+  @override
+  String get ticketSubtitle =>
+      'Show this at the PHC. It works without internet.';
+
+  @override
+  String get ticketCode => 'Ticket code';
+
+  @override
+  String get ticketScanHint =>
+      'The PHC can scan this code, or type the ticket code above.';
+
+  @override
+  String ticketIssuedAt(String when) {
+    return 'Issued $when';
+  }
+
+  @override
+  String get ticketShare => 'Share ticket';
+
+  @override
+  String get ticketDone => 'Done';
+
+  @override
+  String get ticketNoIdentity => 'The code carries no name or phone number.';
+
+  @override
+  String get abhaOptional => 'ABHA number or address (optional)';
+
+  @override
+  String get abhaConsent => 'The caregiver agrees to record this ABHA id';
+
+  @override
+  String get abhaConsentRequired =>
+      'Record consent before saving an ABHA id, or clear the field.';
+
+  @override
+  String get abhaLooksLikeAadhaar =>
+      'That looks like an Aadhaar number. Setu never stores Aadhaar.';
+
+  @override
+  String get abhaInvalid =>
+      'Enter a 14-digit ABHA number or an address like name@abdm.';
+
+  @override
+  String get confirmChildTitle => 'Is this the right child?';
+
+  @override
+  String get confirmChildSubtitle =>
+      'Check with the caregiver before starting.';
+
+  @override
+  String get confirmYes => 'Yes, start check-up';
+
+  @override
+  String get confirmNo => 'No, choose another';
+
+  @override
+  String get searchPatients => 'Search by name, code or village';
+
+  @override
+  String get noMatches => 'No patients match that search.';
+
+  @override
+  String get photoPlaceholder => 'No photo';
+
+  @override
+  String get scanTicketTitle => 'Find a ticket';
+
+  @override
+  String get scanTicketSubtitle =>
+      'Scan the QR, or type the code from the paper.';
+
+  @override
+  String get scanEnterCode => 'Ticket code';
+
+  @override
+  String get scanFind => 'Find';
+
+  @override
+  String get scanInvalidCode => 'That code is not valid. Check the characters.';
+
+  @override
+  String get scanNotFound => 'No ticket with that code on this phone.';
+
+  @override
+  String get scanNotSetuCode => 'That is not a Setu ticket.';
+
+  @override
+  String get scanCameraUnavailable =>
+      'Camera unavailable — type the code instead.';
 }

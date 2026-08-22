@@ -116,6 +116,42 @@ class CaseDetail {
   );
 }
 
+/// Feature 35 — queue counts for the reports strip.
+class CaseStats {
+  const CaseStats({
+    required this.total,
+    required this.reviewed,
+    required this.unreviewed,
+    required this.byBand,
+  });
+
+  final int total;
+  final int reviewed;
+  final int unreviewed;
+
+  /// band -> (total, unreviewed)
+  final Map<String, ({int total, int unreviewed})> byBand;
+
+  /// The number that matters operationally: urgent children nobody has seen.
+  int get unreviewedRed => byBand['RED']?.unreviewed ?? 0;
+
+  factory CaseStats.fromJson(JsonMap json) {
+    final bands = (json['by_band'] as Map?)?.cast<String, dynamic>() ?? const {};
+    return CaseStats(
+      total: (json['total'] as num?)?.toInt() ?? 0,
+      reviewed: (json['reviewed'] as num?)?.toInt() ?? 0,
+      unreviewed: (json['unreviewed'] as num?)?.toInt() ?? 0,
+      byBand: {
+        for (final entry in bands.entries)
+          entry.key: (
+            total: ((entry.value as Map)['total'] as num?)?.toInt() ?? 0,
+            unreviewed: ((entry.value as Map)['unreviewed'] as num?)?.toInt() ?? 0,
+          ),
+      },
+    );
+  }
+}
+
 class DashboardSession {
   const DashboardSession({
     required this.accessToken,
@@ -179,6 +215,8 @@ class DashboardApi {
       total: (body['total'] as num?)?.toInt() ?? 0,
     );
   }
+
+  Future<CaseStats> stats() async => CaseStats.fromJson(await _send('GET', 'api/v1/cases/stats'));
 
   Future<CaseDetail> caseDetail(String id) async =>
       CaseDetail.fromJson(await _send('GET', 'api/v1/cases/$id'));

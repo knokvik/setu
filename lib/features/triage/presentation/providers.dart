@@ -45,6 +45,25 @@ final patientsProvider = StreamProvider<List<PatientRecord>>(
   (ref) => ref.watch(clinicalStoreProvider).patients.watchPatients(),
 );
 
+/// Priority 3 #18 — local patient search. Offline, because finding last
+/// month's patient is a field task.
+final patientSearchQueryProvider = NotifierProvider<PatientSearchQuery, String>(
+  PatientSearchQuery.new,
+);
+
+class PatientSearchQuery extends Notifier<String> {
+  @override
+  String build() => '';
+  void set(String query) => state = query;
+}
+
+final patientSearchProvider = StreamProvider<List<PatientRecord>>(
+  (ref) => ref
+      .watch(clinicalStoreProvider)
+      .patients
+      .search(ref.watch(patientSearchQueryProvider)),
+);
+
 final recentAssessmentsProvider = StreamProvider<List<AssessmentRecord>>(
   (ref) => ref.watch(clinicalStoreProvider).assessments.watchRecent(),
 );

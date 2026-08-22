@@ -7,3 +7,4 @@ library;
 export 'src/referral_note.dart';
 export 'src/referral_labels.dart';
 export 'src/referral_builder.dart';
+export 'src/referral_ticket.dart';

@@ -31,6 +31,14 @@ class Patients extends Table {
   TextColumn get sex => text()();
   TextColumn get village => text().nullable()();
   TextColumn get caregiverContact => text().named('caregiver_contact').nullable()();
+
+  /// Optional ABHA number or address. Never an Aadhaar number: the locked
+  /// product decision is ABHA-optional with no Aadhaar storage.
+  TextColumn get abhaId => text().named('abha_id').nullable()();
+
+  /// When the caregiver consented to recording it. Absent means no consent was
+  /// captured, and the id must not be used or synced.
+  IntColumn get abhaConsentAt => integer().named('abha_consent_at').nullable()();
   IntColumn get createdAt => integer().named('created_at')();
   IntColumn get updatedAt => integer().named('updated_at')();
 
@@ -147,6 +155,34 @@ class SyncStateEntries extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
+
+/// Referral tickets (Priority 2). Issued offline the moment a band is shown,
+/// and readable without any network for as long as the phone survives.
+@DataClassName('TicketRow')
+class ReferralTickets extends Table {
+  @override
+  String get tableName => 'referral_tickets';
+
+  TextColumn get id => text()();
+
+  /// Human-readable, checksummed, unique per device.
+  TextColumn get shortCode => text().named('short_code')();
+  TextColumn get assessmentId => text().named('assessment_id')();
+  TextColumn get patientId => text().named('patient_id')();
+  TextColumn get band => text()();
+  IntColumn get issuedAt => integer().named('issued_at')();
+  TextColumn get patientLocalCode => text().named('patient_local_code').nullable()();
+  IntColumn get ageMonths => integer().named('age_months').nullable()();
+  TextColumn get sex => text().withDefault(const Constant('UNKNOWN'))();
+  TextColumn get primaryRuleId => text().named('primary_rule_id').nullable()();
+
+  /// ISSUED | PRESENTED | SEEN | CLOSED
+  TextColumn get status => text().withDefault(const Constant('ISSUED'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Raised when something attempts to rewrite clinical history.
 class AppendOnlyViolation implements Exception {
   const AppendOnlyViolation(this.message);
@@ -155,12 +191,14 @@ class AppendOnlyViolation implements Exception {
   String toString() => 'AppendOnlyViolation: $message';
 }
 
-@DriftDatabase(tables: [Patients, Assessments, Outbox, Followups, SyncStateEntries])
+@DriftDatabase(
+  tables: [Patients, Assessments, Outbox, Followups, SyncStateEntries, ReferralTickets],
+)
 class SetuDatabase extends _$SetuDatabase {
   SetuDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -180,7 +218,7 @@ class SetuDatabase extends _$SetuDatabase {
             'Write an explicit migration; destructive migration is disabled.',
           );
         }
-        await step(migrator);
+        await step(migrator, this);
       }
       await _createIndices();
       await _createAppendOnlyTriggers();
@@ -196,8 +234,15 @@ class SetuDatabase extends _$SetuDatabase {
   /// Explicit, stepwise migrations keyed by the schema version they upgrade
   /// FROM. Adding a schema version means adding an entry here; there is no
   /// destructive fallback to paper over a missing one.
-  static final Map<int, Future<void> Function(Migrator migrator)> _migrationSteps = {
-    // 1: (migrator) async => migrator.addColumn(assessments, assessments.newField),
+  static final Map<int, Future<void> Function(Migrator, SetuDatabase)> _migrationSteps = {
+    // v1 -> v2: referral tickets (Priority 2). Additive, so existing clinical
+    // rows are untouched.
+    1: (migrator, database) => migrator.createTable(database.referralTickets),
+    // v2 -> v3: optional ABHA identity with explicit consent (Priority 3).
+    2: (migrator, database) async {
+      await migrator.addColumn(database.patients, database.patients.abhaId);
+      await migrator.addColumn(database.patients, database.patients.abhaConsentAt);
+    },
   };
 
   /// §7.4 — indices the queue and drain queries depend on.
@@ -209,6 +254,8 @@ class SetuDatabase extends _$SetuDatabase {
       'CREATE INDEX IF NOT EXISTS idx_assessments_band_status ON assessments (band, status)',
       'CREATE INDEX IF NOT EXISTS idx_outbox_state_next ON outbox (state, next_attempt_at)',
       'CREATE INDEX IF NOT EXISTS idx_followups_status_due ON followups (status, due_by)',
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_tickets_short_code ON referral_tickets (short_code)',
+      'CREATE INDEX IF NOT EXISTS idx_tickets_assessment ON referral_tickets (assessment_id)',
     ];
     for (final statement in statements) {
       await customStatement(statement);

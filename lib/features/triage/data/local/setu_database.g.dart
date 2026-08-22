@@ -95,6 +95,26 @@ class $PatientsTable extends Patients
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _abhaIdMeta = const VerificationMeta('abhaId');
+  @override
+  late final GeneratedColumn<String> abhaId = GeneratedColumn<String>(
+    'abha_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _abhaConsentAtMeta = const VerificationMeta(
+    'abhaConsentAt',
+  );
+  @override
+  late final GeneratedColumn<int> abhaConsentAt = GeneratedColumn<int>(
+    'abha_consent_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -150,6 +170,8 @@ class $PatientsTable extends Patients
     sex,
     village,
     caregiverContact,
+    abhaId,
+    abhaConsentAt,
     createdAt,
     updatedAt,
     serverId,
@@ -226,6 +248,21 @@ class $PatientsTable extends Patients
         ),
       );
     }
+    if (data.containsKey('abha_id')) {
+      context.handle(
+        _abhaIdMeta,
+        abhaId.isAcceptableOrUnknown(data['abha_id']!, _abhaIdMeta),
+      );
+    }
+    if (data.containsKey('abha_consent_at')) {
+      context.handle(
+        _abhaConsentAtMeta,
+        abhaConsentAt.isAcceptableOrUnknown(
+          data['abha_consent_at']!,
+          _abhaConsentAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -295,6 +332,14 @@ class $PatientsTable extends Patients
         DriftSqlType.string,
         data['${effectivePrefix}caregiver_contact'],
       ),
+      abhaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}abha_id'],
+      ),
+      abhaConsentAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}abha_consent_at'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -334,6 +379,14 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
   final String sex;
   final String? village;
   final String? caregiverContact;
+
+  /// Optional ABHA number or address. Never an Aadhaar number: the locked
+  /// product decision is ABHA-optional with no Aadhaar storage.
+  final String? abhaId;
+
+  /// When the caregiver consented to recording it. Absent means no consent was
+  /// captured, and the id must not be used or synced.
+  final int? abhaConsentAt;
   final int createdAt;
   final int updatedAt;
 
@@ -351,6 +404,8 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
     required this.sex,
     this.village,
     this.caregiverContact,
+    this.abhaId,
+    this.abhaConsentAt,
     required this.createdAt,
     required this.updatedAt,
     this.serverId,
@@ -372,6 +427,12 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
     }
     if (!nullToAbsent || caregiverContact != null) {
       map['caregiver_contact'] = Variable<String>(caregiverContact);
+    }
+    if (!nullToAbsent || abhaId != null) {
+      map['abha_id'] = Variable<String>(abhaId);
+    }
+    if (!nullToAbsent || abhaConsentAt != null) {
+      map['abha_consent_at'] = Variable<int>(abhaConsentAt);
     }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
@@ -396,6 +457,12 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
       caregiverContact: caregiverContact == null && nullToAbsent
           ? const Value.absent()
           : Value(caregiverContact),
+      abhaId: abhaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(abhaId),
+      abhaConsentAt: abhaConsentAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(abhaConsentAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       serverId: serverId == null && nullToAbsent
@@ -419,6 +486,8 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
       sex: serializer.fromJson<String>(json['sex']),
       village: serializer.fromJson<String?>(json['village']),
       caregiverContact: serializer.fromJson<String?>(json['caregiverContact']),
+      abhaId: serializer.fromJson<String?>(json['abhaId']),
+      abhaConsentAt: serializer.fromJson<int?>(json['abhaConsentAt']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       serverId: serializer.fromJson<String?>(json['serverId']),
@@ -437,6 +506,8 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
       'sex': serializer.toJson<String>(sex),
       'village': serializer.toJson<String?>(village),
       'caregiverContact': serializer.toJson<String?>(caregiverContact),
+      'abhaId': serializer.toJson<String?>(abhaId),
+      'abhaConsentAt': serializer.toJson<int?>(abhaConsentAt),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'serverId': serializer.toJson<String?>(serverId),
@@ -453,6 +524,8 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
     String? sex,
     Value<String?> village = const Value.absent(),
     Value<String?> caregiverContact = const Value.absent(),
+    Value<String?> abhaId = const Value.absent(),
+    Value<int?> abhaConsentAt = const Value.absent(),
     int? createdAt,
     int? updatedAt,
     Value<String?> serverId = const Value.absent(),
@@ -468,6 +541,10 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
     caregiverContact: caregiverContact.present
         ? caregiverContact.value
         : this.caregiverContact,
+    abhaId: abhaId.present ? abhaId.value : this.abhaId,
+    abhaConsentAt: abhaConsentAt.present
+        ? abhaConsentAt.value
+        : this.abhaConsentAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     serverId: serverId.present ? serverId.value : this.serverId,
@@ -487,6 +564,10 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
       caregiverContact: data.caregiverContact.present
           ? data.caregiverContact.value
           : this.caregiverContact,
+      abhaId: data.abhaId.present ? data.abhaId.value : this.abhaId,
+      abhaConsentAt: data.abhaConsentAt.present
+          ? data.abhaConsentAt.value
+          : this.abhaConsentAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       serverId: data.serverId.present ? data.serverId.value : this.serverId,
@@ -505,6 +586,8 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
           ..write('sex: $sex, ')
           ..write('village: $village, ')
           ..write('caregiverContact: $caregiverContact, ')
+          ..write('abhaId: $abhaId, ')
+          ..write('abhaConsentAt: $abhaConsentAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('serverId: $serverId, ')
@@ -523,6 +606,8 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
     sex,
     village,
     caregiverContact,
+    abhaId,
+    abhaConsentAt,
     createdAt,
     updatedAt,
     serverId,
@@ -540,6 +625,8 @@ class PatientRow extends DataClass implements Insertable<PatientRow> {
           other.sex == this.sex &&
           other.village == this.village &&
           other.caregiverContact == this.caregiverContact &&
+          other.abhaId == this.abhaId &&
+          other.abhaConsentAt == this.abhaConsentAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.serverId == this.serverId &&
@@ -555,6 +642,8 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
   final Value<String> sex;
   final Value<String?> village;
   final Value<String?> caregiverContact;
+  final Value<String?> abhaId;
+  final Value<int?> abhaConsentAt;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<String?> serverId;
@@ -569,6 +658,8 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
     this.sex = const Value.absent(),
     this.village = const Value.absent(),
     this.caregiverContact = const Value.absent(),
+    this.abhaId = const Value.absent(),
+    this.abhaConsentAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.serverId = const Value.absent(),
@@ -584,6 +675,8 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
     required String sex,
     this.village = const Value.absent(),
     this.caregiverContact = const Value.absent(),
+    this.abhaId = const Value.absent(),
+    this.abhaConsentAt = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.serverId = const Value.absent(),
@@ -604,6 +697,8 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
     Expression<String>? sex,
     Expression<String>? village,
     Expression<String>? caregiverContact,
+    Expression<String>? abhaId,
+    Expression<int>? abhaConsentAt,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<String>? serverId,
@@ -619,6 +714,8 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
       if (sex != null) 'sex': sex,
       if (village != null) 'village': village,
       if (caregiverContact != null) 'caregiver_contact': caregiverContact,
+      if (abhaId != null) 'abha_id': abhaId,
+      if (abhaConsentAt != null) 'abha_consent_at': abhaConsentAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (serverId != null) 'server_id': serverId,
@@ -636,6 +733,8 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
     Value<String>? sex,
     Value<String?>? village,
     Value<String?>? caregiverContact,
+    Value<String?>? abhaId,
+    Value<int?>? abhaConsentAt,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<String?>? serverId,
@@ -651,6 +750,8 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
       sex: sex ?? this.sex,
       village: village ?? this.village,
       caregiverContact: caregiverContact ?? this.caregiverContact,
+      abhaId: abhaId ?? this.abhaId,
+      abhaConsentAt: abhaConsentAt ?? this.abhaConsentAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       serverId: serverId ?? this.serverId,
@@ -686,6 +787,12 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
     if (caregiverContact.present) {
       map['caregiver_contact'] = Variable<String>(caregiverContact.value);
     }
+    if (abhaId.present) {
+      map['abha_id'] = Variable<String>(abhaId.value);
+    }
+    if (abhaConsentAt.present) {
+      map['abha_consent_at'] = Variable<int>(abhaConsentAt.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -715,6 +822,8 @@ class PatientsCompanion extends UpdateCompanion<PatientRow> {
           ..write('sex: $sex, ')
           ..write('village: $village, ')
           ..write('caregiverContact: $caregiverContact, ')
+          ..write('abhaId: $abhaId, ')
+          ..write('abhaConsentAt: $abhaConsentAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('serverId: $serverId, ')
@@ -2848,6 +2957,678 @@ class SyncStateEntriesCompanion extends UpdateCompanion<SyncStateRow> {
   }
 }
 
+class $ReferralTicketsTable extends ReferralTickets
+    with TableInfo<$ReferralTicketsTable, TicketRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReferralTicketsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shortCodeMeta = const VerificationMeta(
+    'shortCode',
+  );
+  @override
+  late final GeneratedColumn<String> shortCode = GeneratedColumn<String>(
+    'short_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _assessmentIdMeta = const VerificationMeta(
+    'assessmentId',
+  );
+  @override
+  late final GeneratedColumn<String> assessmentId = GeneratedColumn<String>(
+    'assessment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _patientIdMeta = const VerificationMeta(
+    'patientId',
+  );
+  @override
+  late final GeneratedColumn<String> patientId = GeneratedColumn<String>(
+    'patient_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bandMeta = const VerificationMeta('band');
+  @override
+  late final GeneratedColumn<String> band = GeneratedColumn<String>(
+    'band',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _issuedAtMeta = const VerificationMeta(
+    'issuedAt',
+  );
+  @override
+  late final GeneratedColumn<int> issuedAt = GeneratedColumn<int>(
+    'issued_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _patientLocalCodeMeta = const VerificationMeta(
+    'patientLocalCode',
+  );
+  @override
+  late final GeneratedColumn<String> patientLocalCode = GeneratedColumn<String>(
+    'patient_local_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ageMonthsMeta = const VerificationMeta(
+    'ageMonths',
+  );
+  @override
+  late final GeneratedColumn<int> ageMonths = GeneratedColumn<int>(
+    'age_months',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sexMeta = const VerificationMeta('sex');
+  @override
+  late final GeneratedColumn<String> sex = GeneratedColumn<String>(
+    'sex',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('UNKNOWN'),
+  );
+  static const VerificationMeta _primaryRuleIdMeta = const VerificationMeta(
+    'primaryRuleId',
+  );
+  @override
+  late final GeneratedColumn<String> primaryRuleId = GeneratedColumn<String>(
+    'primary_rule_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ISSUED'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    shortCode,
+    assessmentId,
+    patientId,
+    band,
+    issuedAt,
+    patientLocalCode,
+    ageMonths,
+    sex,
+    primaryRuleId,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'referral_tickets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TicketRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('short_code')) {
+      context.handle(
+        _shortCodeMeta,
+        shortCode.isAcceptableOrUnknown(data['short_code']!, _shortCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shortCodeMeta);
+    }
+    if (data.containsKey('assessment_id')) {
+      context.handle(
+        _assessmentIdMeta,
+        assessmentId.isAcceptableOrUnknown(
+          data['assessment_id']!,
+          _assessmentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_assessmentIdMeta);
+    }
+    if (data.containsKey('patient_id')) {
+      context.handle(
+        _patientIdMeta,
+        patientId.isAcceptableOrUnknown(data['patient_id']!, _patientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_patientIdMeta);
+    }
+    if (data.containsKey('band')) {
+      context.handle(
+        _bandMeta,
+        band.isAcceptableOrUnknown(data['band']!, _bandMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bandMeta);
+    }
+    if (data.containsKey('issued_at')) {
+      context.handle(
+        _issuedAtMeta,
+        issuedAt.isAcceptableOrUnknown(data['issued_at']!, _issuedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_issuedAtMeta);
+    }
+    if (data.containsKey('patient_local_code')) {
+      context.handle(
+        _patientLocalCodeMeta,
+        patientLocalCode.isAcceptableOrUnknown(
+          data['patient_local_code']!,
+          _patientLocalCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('age_months')) {
+      context.handle(
+        _ageMonthsMeta,
+        ageMonths.isAcceptableOrUnknown(data['age_months']!, _ageMonthsMeta),
+      );
+    }
+    if (data.containsKey('sex')) {
+      context.handle(
+        _sexMeta,
+        sex.isAcceptableOrUnknown(data['sex']!, _sexMeta),
+      );
+    }
+    if (data.containsKey('primary_rule_id')) {
+      context.handle(
+        _primaryRuleIdMeta,
+        primaryRuleId.isAcceptableOrUnknown(
+          data['primary_rule_id']!,
+          _primaryRuleIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TicketRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TicketRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      shortCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}short_code'],
+      )!,
+      assessmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assessment_id'],
+      )!,
+      patientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}patient_id'],
+      )!,
+      band: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}band'],
+      )!,
+      issuedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}issued_at'],
+      )!,
+      patientLocalCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}patient_local_code'],
+      ),
+      ageMonths: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}age_months'],
+      ),
+      sex: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sex'],
+      )!,
+      primaryRuleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}primary_rule_id'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $ReferralTicketsTable createAlias(String alias) {
+    return $ReferralTicketsTable(attachedDatabase, alias);
+  }
+}
+
+class TicketRow extends DataClass implements Insertable<TicketRow> {
+  final String id;
+
+  /// Human-readable, checksummed, unique per device.
+  final String shortCode;
+  final String assessmentId;
+  final String patientId;
+  final String band;
+  final int issuedAt;
+  final String? patientLocalCode;
+  final int? ageMonths;
+  final String sex;
+  final String? primaryRuleId;
+
+  /// ISSUED | PRESENTED | SEEN | CLOSED
+  final String status;
+  const TicketRow({
+    required this.id,
+    required this.shortCode,
+    required this.assessmentId,
+    required this.patientId,
+    required this.band,
+    required this.issuedAt,
+    this.patientLocalCode,
+    this.ageMonths,
+    required this.sex,
+    this.primaryRuleId,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['short_code'] = Variable<String>(shortCode);
+    map['assessment_id'] = Variable<String>(assessmentId);
+    map['patient_id'] = Variable<String>(patientId);
+    map['band'] = Variable<String>(band);
+    map['issued_at'] = Variable<int>(issuedAt);
+    if (!nullToAbsent || patientLocalCode != null) {
+      map['patient_local_code'] = Variable<String>(patientLocalCode);
+    }
+    if (!nullToAbsent || ageMonths != null) {
+      map['age_months'] = Variable<int>(ageMonths);
+    }
+    map['sex'] = Variable<String>(sex);
+    if (!nullToAbsent || primaryRuleId != null) {
+      map['primary_rule_id'] = Variable<String>(primaryRuleId);
+    }
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  ReferralTicketsCompanion toCompanion(bool nullToAbsent) {
+    return ReferralTicketsCompanion(
+      id: Value(id),
+      shortCode: Value(shortCode),
+      assessmentId: Value(assessmentId),
+      patientId: Value(patientId),
+      band: Value(band),
+      issuedAt: Value(issuedAt),
+      patientLocalCode: patientLocalCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(patientLocalCode),
+      ageMonths: ageMonths == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ageMonths),
+      sex: Value(sex),
+      primaryRuleId: primaryRuleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(primaryRuleId),
+      status: Value(status),
+    );
+  }
+
+  factory TicketRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TicketRow(
+      id: serializer.fromJson<String>(json['id']),
+      shortCode: serializer.fromJson<String>(json['shortCode']),
+      assessmentId: serializer.fromJson<String>(json['assessmentId']),
+      patientId: serializer.fromJson<String>(json['patientId']),
+      band: serializer.fromJson<String>(json['band']),
+      issuedAt: serializer.fromJson<int>(json['issuedAt']),
+      patientLocalCode: serializer.fromJson<String?>(json['patientLocalCode']),
+      ageMonths: serializer.fromJson<int?>(json['ageMonths']),
+      sex: serializer.fromJson<String>(json['sex']),
+      primaryRuleId: serializer.fromJson<String?>(json['primaryRuleId']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'shortCode': serializer.toJson<String>(shortCode),
+      'assessmentId': serializer.toJson<String>(assessmentId),
+      'patientId': serializer.toJson<String>(patientId),
+      'band': serializer.toJson<String>(band),
+      'issuedAt': serializer.toJson<int>(issuedAt),
+      'patientLocalCode': serializer.toJson<String?>(patientLocalCode),
+      'ageMonths': serializer.toJson<int?>(ageMonths),
+      'sex': serializer.toJson<String>(sex),
+      'primaryRuleId': serializer.toJson<String?>(primaryRuleId),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  TicketRow copyWith({
+    String? id,
+    String? shortCode,
+    String? assessmentId,
+    String? patientId,
+    String? band,
+    int? issuedAt,
+    Value<String?> patientLocalCode = const Value.absent(),
+    Value<int?> ageMonths = const Value.absent(),
+    String? sex,
+    Value<String?> primaryRuleId = const Value.absent(),
+    String? status,
+  }) => TicketRow(
+    id: id ?? this.id,
+    shortCode: shortCode ?? this.shortCode,
+    assessmentId: assessmentId ?? this.assessmentId,
+    patientId: patientId ?? this.patientId,
+    band: band ?? this.band,
+    issuedAt: issuedAt ?? this.issuedAt,
+    patientLocalCode: patientLocalCode.present
+        ? patientLocalCode.value
+        : this.patientLocalCode,
+    ageMonths: ageMonths.present ? ageMonths.value : this.ageMonths,
+    sex: sex ?? this.sex,
+    primaryRuleId: primaryRuleId.present
+        ? primaryRuleId.value
+        : this.primaryRuleId,
+    status: status ?? this.status,
+  );
+  TicketRow copyWithCompanion(ReferralTicketsCompanion data) {
+    return TicketRow(
+      id: data.id.present ? data.id.value : this.id,
+      shortCode: data.shortCode.present ? data.shortCode.value : this.shortCode,
+      assessmentId: data.assessmentId.present
+          ? data.assessmentId.value
+          : this.assessmentId,
+      patientId: data.patientId.present ? data.patientId.value : this.patientId,
+      band: data.band.present ? data.band.value : this.band,
+      issuedAt: data.issuedAt.present ? data.issuedAt.value : this.issuedAt,
+      patientLocalCode: data.patientLocalCode.present
+          ? data.patientLocalCode.value
+          : this.patientLocalCode,
+      ageMonths: data.ageMonths.present ? data.ageMonths.value : this.ageMonths,
+      sex: data.sex.present ? data.sex.value : this.sex,
+      primaryRuleId: data.primaryRuleId.present
+          ? data.primaryRuleId.value
+          : this.primaryRuleId,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TicketRow(')
+          ..write('id: $id, ')
+          ..write('shortCode: $shortCode, ')
+          ..write('assessmentId: $assessmentId, ')
+          ..write('patientId: $patientId, ')
+          ..write('band: $band, ')
+          ..write('issuedAt: $issuedAt, ')
+          ..write('patientLocalCode: $patientLocalCode, ')
+          ..write('ageMonths: $ageMonths, ')
+          ..write('sex: $sex, ')
+          ..write('primaryRuleId: $primaryRuleId, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    shortCode,
+    assessmentId,
+    patientId,
+    band,
+    issuedAt,
+    patientLocalCode,
+    ageMonths,
+    sex,
+    primaryRuleId,
+    status,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TicketRow &&
+          other.id == this.id &&
+          other.shortCode == this.shortCode &&
+          other.assessmentId == this.assessmentId &&
+          other.patientId == this.patientId &&
+          other.band == this.band &&
+          other.issuedAt == this.issuedAt &&
+          other.patientLocalCode == this.patientLocalCode &&
+          other.ageMonths == this.ageMonths &&
+          other.sex == this.sex &&
+          other.primaryRuleId == this.primaryRuleId &&
+          other.status == this.status);
+}
+
+class ReferralTicketsCompanion extends UpdateCompanion<TicketRow> {
+  final Value<String> id;
+  final Value<String> shortCode;
+  final Value<String> assessmentId;
+  final Value<String> patientId;
+  final Value<String> band;
+  final Value<int> issuedAt;
+  final Value<String?> patientLocalCode;
+  final Value<int?> ageMonths;
+  final Value<String> sex;
+  final Value<String?> primaryRuleId;
+  final Value<String> status;
+  final Value<int> rowid;
+  const ReferralTicketsCompanion({
+    this.id = const Value.absent(),
+    this.shortCode = const Value.absent(),
+    this.assessmentId = const Value.absent(),
+    this.patientId = const Value.absent(),
+    this.band = const Value.absent(),
+    this.issuedAt = const Value.absent(),
+    this.patientLocalCode = const Value.absent(),
+    this.ageMonths = const Value.absent(),
+    this.sex = const Value.absent(),
+    this.primaryRuleId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReferralTicketsCompanion.insert({
+    required String id,
+    required String shortCode,
+    required String assessmentId,
+    required String patientId,
+    required String band,
+    required int issuedAt,
+    this.patientLocalCode = const Value.absent(),
+    this.ageMonths = const Value.absent(),
+    this.sex = const Value.absent(),
+    this.primaryRuleId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       shortCode = Value(shortCode),
+       assessmentId = Value(assessmentId),
+       patientId = Value(patientId),
+       band = Value(band),
+       issuedAt = Value(issuedAt);
+  static Insertable<TicketRow> custom({
+    Expression<String>? id,
+    Expression<String>? shortCode,
+    Expression<String>? assessmentId,
+    Expression<String>? patientId,
+    Expression<String>? band,
+    Expression<int>? issuedAt,
+    Expression<String>? patientLocalCode,
+    Expression<int>? ageMonths,
+    Expression<String>? sex,
+    Expression<String>? primaryRuleId,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (shortCode != null) 'short_code': shortCode,
+      if (assessmentId != null) 'assessment_id': assessmentId,
+      if (patientId != null) 'patient_id': patientId,
+      if (band != null) 'band': band,
+      if (issuedAt != null) 'issued_at': issuedAt,
+      if (patientLocalCode != null) 'patient_local_code': patientLocalCode,
+      if (ageMonths != null) 'age_months': ageMonths,
+      if (sex != null) 'sex': sex,
+      if (primaryRuleId != null) 'primary_rule_id': primaryRuleId,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReferralTicketsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? shortCode,
+    Value<String>? assessmentId,
+    Value<String>? patientId,
+    Value<String>? band,
+    Value<int>? issuedAt,
+    Value<String?>? patientLocalCode,
+    Value<int?>? ageMonths,
+    Value<String>? sex,
+    Value<String?>? primaryRuleId,
+    Value<String>? status,
+    Value<int>? rowid,
+  }) {
+    return ReferralTicketsCompanion(
+      id: id ?? this.id,
+      shortCode: shortCode ?? this.shortCode,
+      assessmentId: assessmentId ?? this.assessmentId,
+      patientId: patientId ?? this.patientId,
+      band: band ?? this.band,
+      issuedAt: issuedAt ?? this.issuedAt,
+      patientLocalCode: patientLocalCode ?? this.patientLocalCode,
+      ageMonths: ageMonths ?? this.ageMonths,
+      sex: sex ?? this.sex,
+      primaryRuleId: primaryRuleId ?? this.primaryRuleId,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (shortCode.present) {
+      map['short_code'] = Variable<String>(shortCode.value);
+    }
+    if (assessmentId.present) {
+      map['assessment_id'] = Variable<String>(assessmentId.value);
+    }
+    if (patientId.present) {
+      map['patient_id'] = Variable<String>(patientId.value);
+    }
+    if (band.present) {
+      map['band'] = Variable<String>(band.value);
+    }
+    if (issuedAt.present) {
+      map['issued_at'] = Variable<int>(issuedAt.value);
+    }
+    if (patientLocalCode.present) {
+      map['patient_local_code'] = Variable<String>(patientLocalCode.value);
+    }
+    if (ageMonths.present) {
+      map['age_months'] = Variable<int>(ageMonths.value);
+    }
+    if (sex.present) {
+      map['sex'] = Variable<String>(sex.value);
+    }
+    if (primaryRuleId.present) {
+      map['primary_rule_id'] = Variable<String>(primaryRuleId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReferralTicketsCompanion(')
+          ..write('id: $id, ')
+          ..write('shortCode: $shortCode, ')
+          ..write('assessmentId: $assessmentId, ')
+          ..write('patientId: $patientId, ')
+          ..write('band: $band, ')
+          ..write('issuedAt: $issuedAt, ')
+          ..write('patientLocalCode: $patientLocalCode, ')
+          ..write('ageMonths: $ageMonths, ')
+          ..write('sex: $sex, ')
+          ..write('primaryRuleId: $primaryRuleId, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SetuDatabase extends GeneratedDatabase {
   _$SetuDatabase(QueryExecutor e) : super(e);
   $SetuDatabaseManager get managers => $SetuDatabaseManager(this);
@@ -2856,6 +3637,9 @@ abstract class _$SetuDatabase extends GeneratedDatabase {
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $FollowupsTable followups = $FollowupsTable(this);
   late final $SyncStateEntriesTable syncStateEntries = $SyncStateEntriesTable(
+    this,
+  );
+  late final $ReferralTicketsTable referralTickets = $ReferralTicketsTable(
     this,
   );
   @override
@@ -2868,6 +3652,7 @@ abstract class _$SetuDatabase extends GeneratedDatabase {
     outbox,
     followups,
     syncStateEntries,
+    referralTickets,
   ];
 }
 
@@ -2881,6 +3666,8 @@ typedef $$PatientsTableCreateCompanionBuilder =
       required String sex,
       Value<String?> village,
       Value<String?> caregiverContact,
+      Value<String?> abhaId,
+      Value<int?> abhaConsentAt,
       required int createdAt,
       required int updatedAt,
       Value<String?> serverId,
@@ -2897,6 +3684,8 @@ typedef $$PatientsTableUpdateCompanionBuilder =
       Value<String> sex,
       Value<String?> village,
       Value<String?> caregiverContact,
+      Value<String?> abhaId,
+      Value<int?> abhaConsentAt,
       Value<int> createdAt,
       Value<int> updatedAt,
       Value<String?> serverId,
@@ -2950,6 +3739,16 @@ class $$PatientsTableFilterComposer
 
   ColumnFilters<String> get caregiverContact => $composableBuilder(
     column: $table.caregiverContact,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get abhaId => $composableBuilder(
+    column: $table.abhaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get abhaConsentAt => $composableBuilder(
+    column: $table.abhaConsentAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3023,6 +3822,16 @@ class $$PatientsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get abhaId => $composableBuilder(
+    column: $table.abhaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get abhaConsentAt => $composableBuilder(
+    column: $table.abhaConsentAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3081,6 +3890,14 @@ class $$PatientsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get abhaId =>
+      $composableBuilder(column: $table.abhaId, builder: (column) => column);
+
+  GeneratedColumn<int> get abhaConsentAt => $composableBuilder(
+    column: $table.abhaConsentAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -3133,6 +3950,8 @@ class $$PatientsTableTableManager
                 Value<String> sex = const Value.absent(),
                 Value<String?> village = const Value.absent(),
                 Value<String?> caregiverContact = const Value.absent(),
+                Value<String?> abhaId = const Value.absent(),
+                Value<int?> abhaConsentAt = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<String?> serverId = const Value.absent(),
@@ -3147,6 +3966,8 @@ class $$PatientsTableTableManager
                 sex: sex,
                 village: village,
                 caregiverContact: caregiverContact,
+                abhaId: abhaId,
+                abhaConsentAt: abhaConsentAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 serverId: serverId,
@@ -3163,6 +3984,8 @@ class $$PatientsTableTableManager
                 required String sex,
                 Value<String?> village = const Value.absent(),
                 Value<String?> caregiverContact = const Value.absent(),
+                Value<String?> abhaId = const Value.absent(),
+                Value<int?> abhaConsentAt = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<String?> serverId = const Value.absent(),
@@ -3177,6 +4000,8 @@ class $$PatientsTableTableManager
                 sex: sex,
                 village: village,
                 caregiverContact: caregiverContact,
+                abhaId: abhaId,
+                abhaConsentAt: abhaConsentAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 serverId: serverId,
@@ -4265,6 +5090,328 @@ typedef $$SyncStateEntriesTableProcessedTableManager =
       SyncStateRow,
       PrefetchHooks Function()
     >;
+typedef $$ReferralTicketsTableCreateCompanionBuilder =
+    ReferralTicketsCompanion Function({
+      required String id,
+      required String shortCode,
+      required String assessmentId,
+      required String patientId,
+      required String band,
+      required int issuedAt,
+      Value<String?> patientLocalCode,
+      Value<int?> ageMonths,
+      Value<String> sex,
+      Value<String?> primaryRuleId,
+      Value<String> status,
+      Value<int> rowid,
+    });
+typedef $$ReferralTicketsTableUpdateCompanionBuilder =
+    ReferralTicketsCompanion Function({
+      Value<String> id,
+      Value<String> shortCode,
+      Value<String> assessmentId,
+      Value<String> patientId,
+      Value<String> band,
+      Value<int> issuedAt,
+      Value<String?> patientLocalCode,
+      Value<int?> ageMonths,
+      Value<String> sex,
+      Value<String?> primaryRuleId,
+      Value<String> status,
+      Value<int> rowid,
+    });
+
+class $$ReferralTicketsTableFilterComposer
+    extends Composer<_$SetuDatabase, $ReferralTicketsTable> {
+  $$ReferralTicketsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shortCode => $composableBuilder(
+    column: $table.shortCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get assessmentId => $composableBuilder(
+    column: $table.assessmentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get patientId => $composableBuilder(
+    column: $table.patientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get band => $composableBuilder(
+    column: $table.band,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get issuedAt => $composableBuilder(
+    column: $table.issuedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get patientLocalCode => $composableBuilder(
+    column: $table.patientLocalCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ageMonths => $composableBuilder(
+    column: $table.ageMonths,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sex => $composableBuilder(
+    column: $table.sex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get primaryRuleId => $composableBuilder(
+    column: $table.primaryRuleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReferralTicketsTableOrderingComposer
+    extends Composer<_$SetuDatabase, $ReferralTicketsTable> {
+  $$ReferralTicketsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shortCode => $composableBuilder(
+    column: $table.shortCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get assessmentId => $composableBuilder(
+    column: $table.assessmentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get patientId => $composableBuilder(
+    column: $table.patientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get band => $composableBuilder(
+    column: $table.band,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get issuedAt => $composableBuilder(
+    column: $table.issuedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get patientLocalCode => $composableBuilder(
+    column: $table.patientLocalCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ageMonths => $composableBuilder(
+    column: $table.ageMonths,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sex => $composableBuilder(
+    column: $table.sex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get primaryRuleId => $composableBuilder(
+    column: $table.primaryRuleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReferralTicketsTableAnnotationComposer
+    extends Composer<_$SetuDatabase, $ReferralTicketsTable> {
+  $$ReferralTicketsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get shortCode =>
+      $composableBuilder(column: $table.shortCode, builder: (column) => column);
+
+  GeneratedColumn<String> get assessmentId => $composableBuilder(
+    column: $table.assessmentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get patientId =>
+      $composableBuilder(column: $table.patientId, builder: (column) => column);
+
+  GeneratedColumn<String> get band =>
+      $composableBuilder(column: $table.band, builder: (column) => column);
+
+  GeneratedColumn<int> get issuedAt =>
+      $composableBuilder(column: $table.issuedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get patientLocalCode => $composableBuilder(
+    column: $table.patientLocalCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get ageMonths =>
+      $composableBuilder(column: $table.ageMonths, builder: (column) => column);
+
+  GeneratedColumn<String> get sex =>
+      $composableBuilder(column: $table.sex, builder: (column) => column);
+
+  GeneratedColumn<String> get primaryRuleId => $composableBuilder(
+    column: $table.primaryRuleId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+}
+
+class $$ReferralTicketsTableTableManager
+    extends
+        RootTableManager<
+          _$SetuDatabase,
+          $ReferralTicketsTable,
+          TicketRow,
+          $$ReferralTicketsTableFilterComposer,
+          $$ReferralTicketsTableOrderingComposer,
+          $$ReferralTicketsTableAnnotationComposer,
+          $$ReferralTicketsTableCreateCompanionBuilder,
+          $$ReferralTicketsTableUpdateCompanionBuilder,
+          (
+            TicketRow,
+            BaseReferences<_$SetuDatabase, $ReferralTicketsTable, TicketRow>,
+          ),
+          TicketRow,
+          PrefetchHooks Function()
+        > {
+  $$ReferralTicketsTableTableManager(
+    _$SetuDatabase db,
+    $ReferralTicketsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReferralTicketsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReferralTicketsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReferralTicketsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> shortCode = const Value.absent(),
+                Value<String> assessmentId = const Value.absent(),
+                Value<String> patientId = const Value.absent(),
+                Value<String> band = const Value.absent(),
+                Value<int> issuedAt = const Value.absent(),
+                Value<String?> patientLocalCode = const Value.absent(),
+                Value<int?> ageMonths = const Value.absent(),
+                Value<String> sex = const Value.absent(),
+                Value<String?> primaryRuleId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReferralTicketsCompanion(
+                id: id,
+                shortCode: shortCode,
+                assessmentId: assessmentId,
+                patientId: patientId,
+                band: band,
+                issuedAt: issuedAt,
+                patientLocalCode: patientLocalCode,
+                ageMonths: ageMonths,
+                sex: sex,
+                primaryRuleId: primaryRuleId,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String shortCode,
+                required String assessmentId,
+                required String patientId,
+                required String band,
+                required int issuedAt,
+                Value<String?> patientLocalCode = const Value.absent(),
+                Value<int?> ageMonths = const Value.absent(),
+                Value<String> sex = const Value.absent(),
+                Value<String?> primaryRuleId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReferralTicketsCompanion.insert(
+                id: id,
+                shortCode: shortCode,
+                assessmentId: assessmentId,
+                patientId: patientId,
+                band: band,
+                issuedAt: issuedAt,
+                patientLocalCode: patientLocalCode,
+                ageMonths: ageMonths,
+                sex: sex,
+                primaryRuleId: primaryRuleId,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReferralTicketsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SetuDatabase,
+      $ReferralTicketsTable,
+      TicketRow,
+      $$ReferralTicketsTableFilterComposer,
+      $$ReferralTicketsTableOrderingComposer,
+      $$ReferralTicketsTableAnnotationComposer,
+      $$ReferralTicketsTableCreateCompanionBuilder,
+      $$ReferralTicketsTableUpdateCompanionBuilder,
+      (
+        TicketRow,
+        BaseReferences<_$SetuDatabase, $ReferralTicketsTable, TicketRow>,
+      ),
+      TicketRow,
+      PrefetchHooks Function()
+    >;
 
 class $SetuDatabaseManager {
   final _$SetuDatabase _db;
@@ -4279,4 +5426,6 @@ class $SetuDatabaseManager {
       $$FollowupsTableTableManager(_db, _db.followups);
   $$SyncStateEntriesTableTableManager get syncStateEntries =>
       $$SyncStateEntriesTableTableManager(_db, _db.syncStateEntries);
+  $$ReferralTicketsTableTableManager get referralTickets =>
+      $$ReferralTicketsTableTableManager(_db, _db.referralTickets);
 }

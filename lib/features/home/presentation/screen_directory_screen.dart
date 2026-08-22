@@ -10,6 +10,7 @@ import '../../triage/presentation/basic_info_screen.dart';
 import '../../triage/presentation/guided_danger_signs_screen.dart';
 import '../../triage/presentation/human_gate_screen.dart';
 import '../../triage/presentation/patient_screen.dart';
+import '../../triage/presentation/ticket_lookup_screen.dart';
 import '../../triage/presentation/result_screen.dart';
 import '../../triage/presentation/vitals_screen.dart';
 import '../../triage/presentation/voice_recording_screen.dart';
@@ -59,6 +60,13 @@ class ScreenDirectoryContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final pages = <_PageEntry>[
+      // Priority 3 #19 — find a child by the ticket they were handed.
+      _PageEntry(
+        title: l10n.scanTicketTitle,
+        subtitle: l10n.scanTicketSubtitle,
+        icon: Icons.qr_code_scanner_rounded,
+        builder: (_) => const TicketLookupScreen(),
+      ),
       _PageEntry(
         title: l10n.newPatient,
         subtitle: l10n.screenNewPatientSubtitle,

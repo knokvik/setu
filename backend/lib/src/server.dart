@@ -47,8 +47,28 @@ class SetuServer {
             headers: {'content-type': 'application/json'},
           ));
 
-    return Pipeline().addMiddleware(_requestId).addHandler(api.call);
+    return Pipeline()
+        .addMiddleware(_cors)
+        .addMiddleware(_requestId)
+        .addHandler(api.call);
   }
+
+  /// Adds CORS headers to allow the dashboard to connect.
+  Middleware get _cors => (innerHandler) => (request) async {
+        if (request.method == 'OPTIONS') {
+          return Response.ok('', headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Origin, Content-Type, Authorization, x-request-id',
+          });
+        }
+        final response = await innerHandler(request);
+        return response.change(headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Origin, Content-Type, Authorization, x-request-id',
+        });
+      };
 
   /// §13.3 — every response carries a request id for cross-log correlation.
   Middleware get _requestId => (innerHandler) => (request) async {

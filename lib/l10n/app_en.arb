@@ -484,5 +484,122 @@
   "enterPassword": "Enter your password",
   "@enterPassword": {
     "description": "Auth/connection string (§13.2)"
+  },
+  "ticketTitle": "Referral ticket",
+  "@ticketTitle": {
+    "description": "Referral ticket string (Priority 2)"
+  },
+  "ticketSubtitle": "Show this at the PHC. It works without internet.",
+  "@ticketSubtitle": {
+    "description": "Referral ticket string (Priority 2)"
+  },
+  "ticketCode": "Ticket code",
+  "@ticketCode": {
+    "description": "Referral ticket string (Priority 2)"
+  },
+  "ticketScanHint": "The PHC can scan this code, or type the ticket code above.",
+  "@ticketScanHint": {
+    "description": "Referral ticket string (Priority 2)"
+  },
+  "ticketIssuedAt": "Issued {when}",
+  "@ticketIssuedAt": {
+    "description": "Referral ticket string (Priority 2)",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketShare": "Share ticket",
+  "@ticketShare": {
+    "description": "Referral ticket string (Priority 2)"
+  },
+  "ticketDone": "Done",
+  "@ticketDone": {
+    "description": "Referral ticket string (Priority 2)"
+  },
+  "ticketNoIdentity": "The code carries no name or phone number.",
+  "@ticketNoIdentity": {
+    "description": "Referral ticket string (Priority 2)"
+  },
+  "abhaOptional": "ABHA number or address (optional)",
+  "@abhaOptional": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "abhaConsent": "The caregiver agrees to record this ABHA id",
+  "@abhaConsent": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "abhaConsentRequired": "Record consent before saving an ABHA id, or clear the field.",
+  "@abhaConsentRequired": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "abhaLooksLikeAadhaar": "That looks like an Aadhaar number. Setu never stores Aadhaar.",
+  "@abhaLooksLikeAadhaar": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "abhaInvalid": "Enter a 14-digit ABHA number or an address like name@abdm.",
+  "@abhaInvalid": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "confirmChildTitle": "Is this the right child?",
+  "@confirmChildTitle": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "confirmChildSubtitle": "Check with the caregiver before starting.",
+  "@confirmChildSubtitle": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "confirmYes": "Yes, start check-up",
+  "@confirmYes": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "confirmNo": "No, choose another",
+  "@confirmNo": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "searchPatients": "Search by name, code or village",
+  "@searchPatients": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "noMatches": "No patients match that search.",
+  "@noMatches": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "photoPlaceholder": "No photo",
+  "@photoPlaceholder": {
+    "description": "Identity / patient confirm string (Priority 3)"
+  },
+  "scanTicketTitle": "Find a ticket",
+  "@scanTicketTitle": {
+    "description": "Ticket lookup string (Priority 3 #19)"
+  },
+  "scanTicketSubtitle": "Scan the QR, or type the code from the paper.",
+  "@scanTicketSubtitle": {
+    "description": "Ticket lookup string (Priority 3 #19)"
+  },
+  "scanEnterCode": "Ticket code",
+  "@scanEnterCode": {
+    "description": "Ticket lookup string (Priority 3 #19)"
+  },
+  "scanFind": "Find",
+  "@scanFind": {
+    "description": "Ticket lookup string (Priority 3 #19)"
+  },
+  "scanInvalidCode": "That code is not valid. Check the characters.",
+  "@scanInvalidCode": {
+    "description": "Ticket lookup string (Priority 3 #19)"
+  },
+  "scanNotFound": "No ticket with that code on this phone.",
+  "@scanNotFound": {
+    "description": "Ticket lookup string (Priority 3 #19)"
+  },
+  "scanNotSetuCode": "That is not a Setu ticket.",
+  "@scanNotSetuCode": {
+    "description": "Ticket lookup string (Priority 3 #19)"
+  },
+  "scanCameraUnavailable": "Camera unavailable — type the code instead.",
+  "@scanCameraUnavailable": {
+    "description": "Ticket lookup string (Priority 3 #19)"
   }
 }

@@ -57,6 +57,12 @@ class AssessmentController {
   ReferralNote? _referral;
   ReferralNote? get referral => _referral;
 
+  ReferralTicket? _ticket;
+
+  /// Priority 2 — the offline referral ticket, available once the assessment
+  /// has been finalised.
+  ReferralTicket? get ticket => _ticket;
+
   String? _assessmentId;
 
   /// Applies a pure flow event.
@@ -65,6 +71,7 @@ class AssessmentController {
   void reset() {
     _state = const Idle();
     _referral = null;
+    _ticket = null;
     _assessmentId = null;
   }
 
@@ -145,6 +152,17 @@ class AssessmentController {
     }
 
     await store.assessments.markFinal(id);
+
+    // Priority 2 — issue the ticket once the record is final, so a code is
+    // never handed to a family for an assessment that was abandoned. Issuance
+    // is idempotent, so a retry after a crash reuses the same code.
+    final record = await store.assessments.findById(id);
+    if (record != null) {
+      _ticket = await store.tickets.issueFor(
+        assessment: record,
+        patient: current.draft.patient,
+      );
+    }
 
     if (current.draft.followupId != null) {
       await store.followups.completeWith(followupId: current.draft.followupId!, assessmentId: id);

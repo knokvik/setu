@@ -1,3 +1,4 @@
+import 'package:core_referral/core_referral.dart';
 import 'package:core_triage/core_triage.dart';
 
 import 'records.dart';
@@ -20,6 +21,10 @@ abstract interface class PatientRepository {
 
   /// Allocates the next human-readable code for this device, e.g. "P-1023".
   Future<String> nextLocalCode();
+
+  /// Local search over name, local code and village. Works offline, because
+  /// finding last month's patient is a field task, not a connected one.
+  Stream<List<PatientRecord>> search(String query);
 
   /// Fuzzy duplicate detection (§12.6). Returns candidates for a human to
   /// judge; it MUST NOT merge anything on its own.
@@ -91,6 +96,27 @@ abstract interface class FollowupRepository {
   Future<void> completeWith({required String followupId, required String assessmentId});
 }
 
+/// Priority 2 — referral tickets, issued offline.
+abstract interface class TicketRepository {
+  /// Issues a ticket for a completed assessment. Idempotent: a second call for
+  /// the same assessment returns the ticket already issued, so a worker tapping
+  /// twice never ends up with two codes for one child.
+  Future<ReferralTicket> issueFor({
+    required AssessmentRecord assessment,
+    required PatientRecord patient,
+  });
+
+  Future<ReferralTicket?> findByAssessment(String assessmentId);
+
+  /// Lookup by the code a person read off paper. Accepts any casing, spacing
+  /// or hyphenation.
+  Future<ReferralTicket?> findByShortCode(String shortCode);
+
+  Stream<List<ReferralTicket>> watchRecent({int limit = 50});
+
+  Future<void> updateStatus({required String ticketId, required TicketStatus status});
+}
+
 abstract interface class SyncStateRepository {
   Future<String?> read(String key);
 
@@ -104,6 +130,7 @@ abstract interface class SyncStateRepository {
 /// Convenience façade so the UI needs one injection point rather than five.
 abstract interface class ClinicalStore {
   PatientRepository get patients;
+  TicketRepository get tickets;
   AssessmentRepository get assessments;
   OutboxRepository get outbox;
   FollowupRepository get followups;

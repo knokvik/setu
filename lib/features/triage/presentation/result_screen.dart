@@ -10,6 +10,7 @@ import '../../../localization/localization_extensions.dart';
 import '../domain/assessment_flow.dart';
 import 'providers.dart';
 import 'question_catalogue.dart';
+import 'ticket_screen.dart';
 
 /// §6.4 layout order: band -> reasons -> what to do next -> referral -> save.
 /// Reasons are never behind a tap, and the band is always icon + text, never
@@ -37,7 +38,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
   Future<void> _save() async {
     setState(() => _busy = true);
-    await ref.read(assessmentSessionProvider.notifier).confirmSaved();
+    final session = ref.read(assessmentSessionProvider.notifier);
+    await session.confirmSaved();
     if (!mounted) return;
     setState(() => _busy = false);
 
@@ -45,7 +47,23 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.assessmentSavedOffline)),
     );
-    Navigator.of(context).popUntil((route) => route.isFirst);
+
+    // Priority 2 — hand the family something they can carry to the PHC. If
+    // ticket issuance failed for any reason the assessment is still safely
+    // saved, so fall back to home rather than blocking on it.
+    final ticket = session.controller.ticket;
+    if (ticket == null) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => TicketScreen(
+          ticket: ticket,
+          referralNote: session.referral?.plainText,
+        ),
+      ),
+    );
   }
 
   /// SI-4 — escalation only. There is no counterpart that lowers a band.

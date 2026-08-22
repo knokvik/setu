@@ -1569,6 +1569,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your password'**
   String get enterPassword;
+
+  /// Referral ticket string (Priority 2)
+  ///
+  /// In en, this message translates to:
+  /// **'Referral ticket'**
+  String get ticketTitle;
+
+  /// Referral ticket string (Priority 2)
+  ///
+  /// In en, this message translates to:
+  /// **'Show this at the PHC. It works without internet.'**
+  String get ticketSubtitle;
+
+  /// Referral ticket string (Priority 2)
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket code'**
+  String get ticketCode;
+
+  /// Referral ticket string (Priority 2)
+  ///
+  /// In en, this message translates to:
+  /// **'The PHC can scan this code, or type the ticket code above.'**
+  String get ticketScanHint;
+
+  /// Referral ticket string (Priority 2)
+  ///
+  /// In en, this message translates to:
+  /// **'Issued {when}'**
+  String ticketIssuedAt(String when);
+
+  /// Referral ticket string (Priority 2)
+  ///
+  /// In en, this message translates to:
+  /// **'Share ticket'**
+  String get ticketShare;
+
+  /// Referral ticket string (Priority 2)
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get ticketDone;
+
+  /// Referral ticket string (Priority 2)
+  ///
+  /// In en, this message translates to:
+  /// **'The code carries no name or phone number.'**
+  String get ticketNoIdentity;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'ABHA number or address (optional)'**
+  String get abhaOptional;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'The caregiver agrees to record this ABHA id'**
+  String get abhaConsent;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'Record consent before saving an ABHA id, or clear the field.'**
+  String get abhaConsentRequired;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'That looks like an Aadhaar number. Setu never stores Aadhaar.'**
+  String get abhaLooksLikeAadhaar;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 14-digit ABHA number or an address like name@abdm.'**
+  String get abhaInvalid;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'Is this the right child?'**
+  String get confirmChildTitle;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'Check with the caregiver before starting.'**
+  String get confirmChildSubtitle;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, start check-up'**
+  String get confirmYes;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'No, choose another'**
+  String get confirmNo;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, code or village'**
+  String get searchPatients;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'No patients match that search.'**
+  String get noMatches;
+
+  /// Identity / patient confirm string (Priority 3)
+  ///
+  /// In en, this message translates to:
+  /// **'No photo'**
+  String get photoPlaceholder;
+
+  /// Ticket lookup string (Priority 3 #19)
+  ///
+  /// In en, this message translates to:
+  /// **'Find a ticket'**
+  String get scanTicketTitle;
+
+  /// Ticket lookup string (Priority 3 #19)
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR, or type the code from the paper.'**
+  String get scanTicketSubtitle;
+
+  /// Ticket lookup string (Priority 3 #19)
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket code'**
+  String get scanEnterCode;
+
+  /// Ticket lookup string (Priority 3 #19)
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get scanFind;
+
+  /// Ticket lookup string (Priority 3 #19)
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not valid. Check the characters.'**
+  String get scanInvalidCode;
+
+  /// Ticket lookup string (Priority 3 #19)
+  ///
+  /// In en, this message translates to:
+  /// **'No ticket with that code on this phone.'**
+  String get scanNotFound;
+
+  /// Ticket lookup string (Priority 3 #19)
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a Setu ticket.'**
+  String get scanNotSetuCode;
+
+  /// Ticket lookup string (Priority 3 #19)
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable — type the code instead.'**
+  String get scanCameraUnavailable;
 }
 
 class _AppLocalizationsDelegate
